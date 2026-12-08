@@ -28,7 +28,7 @@ from homeassistant.helpers.dispatcher import (
     async_dispatcher_send,
 )
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import (
@@ -82,6 +82,8 @@ MAX_AUTH_RETRY = 4
 
 MAX_DISC_COUNT = 4
 SIGNAL_RELOAD_ENTRY = f"{DOMAIN}_reload_entry"
+# LG cloud not reachable during setup: reload the entry after this delay
+SETUP_RETRY_DELAY = timedelta(minutes=5)
 
 DISCOVERED_DEVICES = "discovered_devices"
 UNSUPPORTED_DEVICES = "unsupported_devices"
@@ -250,6 +252,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             language,
         )
 
+    @callback
+    def _schedule_setup_retry() -> None:
+        """Reload the entry later, as LG could not be reached during setup.
+
+        The entry stays loaded (for the scan_interval number entity), so Home
+        Assistant does not retry the setup by itself.
+        """
+
+        @callback
+        def _retry(_now) -> None:
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        entry.async_on_unload(async_call_later(hass, SETUP_RETRY_DELAY, _retry))
+
     def _update_clientid_callback(client_id: str) -> None:
         """Update config entry with the new client id."""
         hass.config_entries.async_update_entry(
@@ -286,6 +302,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
         # Keep the entry loaded so the number entity is usable and the user
         # can adjust scan_interval; reload the entry once LG is reachable.
+        _schedule_setup_retry()
         return True
 
     if not client.has_devices:
@@ -304,11 +321,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "Connection not available. ThinQ platform not ready", exc_info=exc
             )
         await client.close()
+        _schedule_setup_retry()
         return True
 
     if discovered_devices is None:
         await client.close()
         _LOGGER.warning("ThinQ platform not ready: no devices found")
+        _schedule_setup_retry()
         return True
 
     # remove device not available anymore
