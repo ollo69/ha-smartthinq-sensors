@@ -570,6 +570,16 @@ class LGEDevice:
             async_dispatcher_send(self._hass, SIGNAL_RELOAD_ENTRY)
             return
 
+        # A silent heat pump may still be heating. Only a new report can
+        # restore availability after a disconnect or a failed initial poll.
+        if not state and self._type == DeviceType.AC and self._device.is_air_to_water:
+            self._available = (
+                self._available
+                and self._state.has_data
+                and self._disc_count < MAX_DISC_COUNT
+            )
+            return
+
         self._available = True
         if state:
             _LOGGER.debug("ThinQ status updated")

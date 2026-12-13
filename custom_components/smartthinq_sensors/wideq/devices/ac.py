@@ -977,7 +977,10 @@ class AirConditionerStatus(DeviceStatus):
 
     def _str_to_temp(self, str_temp):
         """Convert a string to either an `int` or a `float` temperature."""
-        temp = self._str_to_num(str_temp)
+        try:
+            temp = self._str_to_num(str_temp)
+        except (TypeError, ValueError, OverflowError):
+            return None
         if not temp:  # value 0 return None!!!
             return None
         return self._device.conv_temp_unit(temp)
@@ -986,7 +989,10 @@ class AirConditionerStatus(DeviceStatus):
         """Get current operation."""
         if self._operation is None:
             key = self._get_state_key(STATE_OPERATION)
-            operation = self.lookup_enum(key, True)
+            try:
+                operation = self.lookup_enum(key, True)
+            except (TypeError, ValueError, OverflowError):
+                return None
             if not operation:
                 return None
             self._operation = operation
@@ -1049,11 +1055,9 @@ class AirConditionerStatus(DeviceStatus):
     def operation_mode(self):
         """Return current device operation mode."""
         key = self._get_state_key(STATE_OPERATION_MODE)
-        if (value := self.lookup_enum(key, True)) is None:
-            return None
         try:
-            return ACMode(value).name
-        except ValueError:
+            return ACMode(self.lookup_enum(key, True)).name
+        except (TypeError, ValueError, OverflowError):
             return None
 
     @property
@@ -1118,19 +1122,19 @@ class AirConditionerStatus(DeviceStatus):
         """Return room temperature."""
         key = self._get_state_key(STATE_CURRENT_TEMP)
         value = self._str_to_temp(self._data.get(key))
+        if value is None:
+            return None
         return self._update_feature(AirConditionerFeatures.ROOM_TEMP, value, False)
 
     @property
     def current_temp(self):
         """Return current temperature."""
         if self._current_temp is None:
-            curr_temp = None
-            mode = self.awhp_temp_mode
-            if mode and mode == AWHP_MODE_WATER:
-                curr_temp = self.water_out_current_temp
-            if curr_temp is None:
-                curr_temp = self.room_temp
-            self._current_temp = curr_temp
+            source = self.awhp_temp_mode
+            if source == AWHP_MODE_WATER:
+                self._current_temp = self.water_out_current_temp
+            elif source == AWHP_MODE_AIR or not self._device.is_air_to_water:
+                self._current_temp = self.room_temp
         return self._current_temp
 
     @property
@@ -1304,6 +1308,8 @@ class AirConditionerStatus(DeviceStatus):
             return None
         key = self._get_state_key(STATE_WATER_IN_TEMP)
         value = self._str_to_temp(self._data.get(key))
+        if value is None:
+            return None
         return self._update_feature(AirConditionerFeatures.WATER_IN_TEMP, value, False)
 
     @property
@@ -1313,6 +1319,8 @@ class AirConditionerStatus(DeviceStatus):
             return None
         key = self._get_state_key(STATE_WATER_OUT_TEMP)
         value = self._str_to_temp(self._data.get(key))
+        if value is None:
+            return None
         return self._update_feature(AirConditionerFeatures.WATER_OUT_TEMP, value, False)
 
     @property
