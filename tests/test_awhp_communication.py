@@ -27,6 +27,7 @@ OP_MODE = "airState.opMode"
 SOURCE = "airState.miscFuncState.awhpTempSwitch"
 TARGET = "airState.tempState.target"
 OUTLET = "airState.tempState.outWaterCurrent"
+STAMP = 1_700_000_000_000
 HEATING = {
     POWER: 1,
     OP_MODE: 4,
@@ -44,8 +45,9 @@ async def pump(hass, request):
     def enum(values):
         return {"data_type": "enum", "value_mapping": values}
 
+    model_type, initial = getattr(request, "param", ("AWHP", HEATING))
     model = {
-        "Info": {"modelType": "AWHP"},
+        "Info": {"modelType": model_type},
         "ControlDevice": {},
         "Value": {
             POWER: enum({"0": ACOp.OFF.value, "1": ACOp.RIGHT_ON.value}),
@@ -54,7 +56,7 @@ async def pump(hass, request):
             SOURCE: enum({"0": "@AIR", "1": "@WATER"}),
         },
     }
-    read = AsyncMock(return_value={"snapshot": getattr(request, "param", HEATING)})
+    read = AsyncMock(return_value={"snapshot": initial})
     write = AsyncMock(return_value={})
     device = DeviceInfo(
         {"deviceId": "test-pump", "deviceType": 401, "platformType": "thinq2"}
@@ -113,13 +115,82 @@ async def test_missing_polls_do_not_turn_heat_off(hass, pump, failure):
     assert hass.states.get(entity_id).state == "off"
 
 
-@pytest.mark.parametrize("pump", [{}], indirect=True)
+@pytest.mark.parametrize("pump", [("AWHP", {})], indirect=True)
 async def test_missing_initial_report_recovers_on_first_read(hass, pump):
     entity_id, coordinator, read, _ = pump
     assert hass.states.get(entity_id).state == "unavailable"
     read.return_value = {"snapshot": HEATING}
     await coordinator.async_refresh()
     assert hass.states.get(entity_id).state == "heat"
+
+
+@pytest.mark.parametrize("power", [0, 1], ids=["idle", "heating"])
+async def test_frozen_snapshot_requires_a_newer_report(hass, pump, power):
+    entity_id, coordinator, read, _ = pump
+    report = {**HEATING, POWER: power, "timestamp": float(STAMP)}
+    read.return_value = {"snapshot": report}
+    await coordinator.async_refresh()
+    expected = "heat" if power else "off"
+    assert hass.states.get(entity_id).state == expected
+
+    for _ in range(MAX_DISC_COUNT - 1):
+        await coordinator.async_refresh()
+        assert hass.states.get(entity_id).state == expected
+    await coordinator.async_refresh()
+    assert hass.states.get(entity_id).state == "unavailable"
+
+    for stamp in (STAMP, STAMP - 1, None, "invalid", float("inf"), 9_999_999_999_999):
+        read.return_value = {"snapshot": {**report, "timestamp": stamp}}
+        await coordinator.async_refresh()
+        assert coordinator.last_update_success
+        assert hass.states.get(entity_id).state == "unavailable"
+
+    # Unchanged temperatures and power are fine when the clock advances.
+    for offset in range(1, MAX_DISC_COUNT + 2):
+        read.return_value = {"snapshot": {**report, "timestamp": str(STAMP + offset)}}
+        await coordinator.async_refresh()
+        assert hass.states.get(entity_id).state == expected
+
+
+@pytest.mark.parametrize(
+    "pump", [("SAC_AWHP", {**HEATING, "timestamp": STAMP})], indirect=True
+)
+async def test_replayed_snapshot_cannot_undo_disconnect(hass, pump):
+    entity_id, coordinator, read, _ = pump
+    old_report = {**HEATING, POWER: 0, TARGET: 28, "timestamp": STAMP - 1}
+    read.return_value = {"snapshot": old_report}
+    await coordinator.async_refresh()
+    assert hass.states.get(entity_id).state == "heat"
+    assert hass.states.get(entity_id).attributes["temperature"] == HEATING[TARGET]
+    # A replay and three timeouts share the same disconnect threshold.
+    read.side_effect = TimeoutError
+    for _ in range(MAX_DISC_COUNT - 1):
+        await coordinator.async_refresh()
+    assert hass.states.get(entity_id).state == "unavailable"
+    read.side_effect = None
+    read.return_value = {"snapshot": {**HEATING, "timestamp": STAMP}}
+    await coordinator.async_refresh()
+    assert hass.states.get(entity_id).state == "unavailable"
+    read.return_value = {"snapshot": {**HEATING, POWER: 0, "timestamp": STAMP + 1}}
+    await coordinator.async_refresh()
+    assert hass.states.get(entity_id).state == "off"
+
+
+@pytest.mark.parametrize(
+    "pump",
+    [
+        ("AWHP", HEATING),
+        ("AWHP", {**HEATING, "timestamp": 0}),
+        ("RAC", {**HEATING, "timestamp": STAMP}),
+    ],
+    indirect=True,
+    ids=["no-clock", "invalid-clock", "air-to-air"],
+)
+async def test_snapshots_without_awhp_clock_keep_polling(hass, pump):
+    entity_id, coordinator, _, _ = pump
+    for _ in range(MAX_DISC_COUNT + 1):
+        await coordinator.async_refresh()
+        assert hass.states.get(entity_id).state == "heat"
 
 
 @pytest.mark.parametrize("field", [POWER, OP_MODE])

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 import logging
+from time import time
 
 from ..backports.functools import cached_property
 from ..const import AirConditionerFeatures, TemperatureUnit
@@ -15,6 +16,7 @@ from ..device_info import DeviceInfo
 from ..model_info import TYPE_RANGE
 
 AWHP_MODEL_TYPE = ["AWHP", "SAC_AWHP"]
+AWHP_CLOCK_SKEW_SECONDS = 300
 
 SUPPORT_AIR_POLUTION = ["SupportAirPolution", "support.airPolution"]
 SUPPORT_OPERATION_MODE = ["SupportOpMode", "support.airState.opMode"]
@@ -292,6 +294,7 @@ class AirConditionerDevice(Device):
         )
 
         self._temperature_step = TEMP_STEP_WHOLE
+        self._last_awhp_timestamp: int | None = None
         self._duct_zones = {}
 
         self._current_power = None
@@ -928,6 +931,29 @@ class AirConditionerDevice(Device):
         if not self.is_air_to_water:
             self._filter_status = await self.get_filter_state_v2()
 
+    def _accept_awhp_snapshot(self, snapshot: dict) -> bool:
+        """Track the last ThinQ timestamp across device status resets."""
+        try:
+            timestamp = float(snapshot.get("timestamp"))
+        except (TypeError, ValueError, OverflowError):
+            timestamp = 0.0
+
+        # Expect a 13-digit Unix time in milliseconds. A bad clock must
+        # neither pin the device in the future nor undo a disconnect.
+        latest_ms = (time() + AWHP_CLOCK_SKEW_SECONDS) * 1000
+        if (
+            not timestamp.is_integer()
+            or not 1_000_000_000_000 <= timestamp <= latest_ms
+        ):
+            # Keep normal polling for devices that never supply a timestamp.
+            return self._last_awhp_timestamp is None
+
+        last = self._last_awhp_timestamp
+        if last is not None and timestamp <= last:
+            return False
+        self._last_awhp_timestamp = int(timestamp)
+        return True
+
     async def poll(self) -> AirConditionerStatus | None:
         """Poll the device's current state."""
         res = await self._device_poll(
@@ -936,6 +962,14 @@ class AirConditionerDevice(Device):
             thinq2_query_device=True,
         )
         if not res:
+            return None
+
+        # Count a replay like a missed poll, before replacing any readings.
+        if (
+            not self._should_poll
+            and self.is_air_to_water
+            and not self._accept_awhp_snapshot(res)
+        ):
             return None
 
         # update power for ACv1
