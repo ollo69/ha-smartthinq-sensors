@@ -108,11 +108,14 @@ CMD_STATE_LIGHTING_DISPLAY = [CTRL_BASIC, "Set", STATE_LIGHTING_DISPLAY]
 CMD_RESERVATION_SLEEP_TIME = [CTRL_BASIC, "Set", STATE_RESERVATION_SLEEP_TIME]
 
 # AWHP Section
+SUPPORT_AWHP_TEMP_MODE = "support.airState.miscFuncState.awhpTempSwitch"
 STATE_AWHP_TEMP_MODE = ["AwhpTempSwitch", "airState.miscFuncState.awhpTempSwitch"]
 STATE_WATER_IN_TEMP = ["WaterInTempCur", "airState.tempState.inWaterCurrent"]
 STATE_WATER_OUT_TEMP = ["WaterTempCur", "airState.tempState.outWaterCurrent"]
 STATE_WATER_MIN_TEMP = ["WaterTempCoolMin", "airState.tempState.waterTempCoolMin"]
 STATE_WATER_MAX_TEMP = ["WaterTempHeatMax", "airState.tempState.waterTempHeatMax"]
+STATE_WATER_HEAT_MIN_TEMP = ["WaterTempHeatMin", "airState.tempState.waterTempHeatMin"]
+STATE_WATER_COOL_MAX_TEMP = ["WaterTempCoolMax", "airState.tempState.waterTempCoolMax"]
 STATE_HOT_WATER_TEMP = ["HotWaterTempCur", "airState.tempState.hotWaterCurrent"]
 STATE_HOT_WATER_TARGET_TEMP = ["HotWaterTempCfg", "airState.tempState.hotWaterTarget"]
 STATE_HOT_WATER_MIN_TEMP = ["HotWaterTempMin", "airState.tempState.hotWaterTempMin"]
@@ -312,6 +315,8 @@ class AirConditionerDevice(Device):
 
     def conv_temp_unit(self, value):
         """Convert Celsius to Fahrenheit temperatures for this device if required."""
+        if value is None:
+            return None
         if self._temperature_unit == TemperatureUnit.CELSIUS:
             return float(value)
         return self._unit_conv.c2f(value, self.model_info)
@@ -377,13 +382,14 @@ class AirConditionerDevice(Device):
             f" too many reported operations: '{str(operations)}'"
         )
 
-    @property
-    def _temperature_range(self):
+    def _temperature_range(self, operation_mode=None):
         """Get the active space-conditioning setpoint range in Celsius."""
-        if self._status.awhp_temp_mode == AWHP_MODE_WATER:
-            return self._status.water_limits_celsius(
-                STATE_WATER_MIN_TEMP, STATE_WATER_MAX_TEMP
-            )
+        if self.is_air_to_water:
+            source = self._status.awhp_temp_mode
+            if source is None:
+                return [None, None]
+            if source == AWHP_MODE_WATER:
+                return self._status.water_temperature_range(operation_mode)
         return self._air_temperature_range
 
     @cached_property
@@ -574,13 +580,13 @@ class AirConditionerDevice(Device):
     @property
     def target_temperature_min(self):
         """Return minimum value for target temperature."""
-        temp_range = self._temperature_range
+        temp_range = self._temperature_range()
         return self.conv_temp_unit(temp_range[0])
 
     @property
     def target_temperature_max(self):
         """Return maximum value for target temperature."""
-        temp_range = self._temperature_range
+        temp_range = self._temperature_range()
         return self.conv_temp_unit(temp_range[1])
 
     @cached_property
@@ -730,12 +736,19 @@ class AirConditionerDevice(Device):
             raise ValueError(f"Invalid vertical swing mode: {mode}")
         await self.set(keys[0], keys[1], key=keys[2], value=swing_mode)
 
+    def validate_target_temp(self, temp, operation_mode=None):
+        """Check a setpoint for the requested mode and return native Celsius."""
+        low, high = self._temperature_range(operation_mode)
+        if low is None or high is None:
+            raise ValueError("Waiting for confirmed setpoint limits from the heat pump")
+        conv_temp = self._f2c(temp)
+        if not low <= conv_temp <= high:
+            raise ValueError(f"Target temperature out of range: {temp}")
+        return conv_temp
+
     async def set_target_temp(self, temp):
         """Set the device's target temperature in Celsius degrees."""
-        range_info = self._temperature_range
-        conv_temp = self._f2c(temp)
-        if range_info and not (range_info[0] <= conv_temp <= range_info[1]):
-            raise ValueError(f"Target temperature out of range: {temp}")
+        conv_temp = self.validate_target_temp(temp)
         keys = self._get_cmd_keys(CMD_STATE_TARGET_TEMP)
         await self.set(keys[0], keys[1], key=keys[2], value=conv_temp)
 
@@ -981,7 +994,7 @@ class AirConditionerStatus(DeviceStatus):
         self._current_temp = None
         # A partial snapshot can omit configuration that has already been reported.
         # Keep only setpoint settings; measurements always come from this snapshot.
-        self._awhp_temp_mode = previous._awhp_temp_mode if previous else AWHP_MODE_WATER
+        self._awhp_temp_mode = previous._awhp_temp_mode if previous else None
         self._awhp_limits = previous._awhp_limits.copy() if previous else {}
         if data and device.is_air_to_water:
             self._read_awhp_setpoints()
@@ -999,6 +1012,8 @@ class AirConditionerStatus(DeviceStatus):
         for field in (
             STATE_WATER_MIN_TEMP,
             STATE_WATER_MAX_TEMP,
+            STATE_WATER_HEAT_MIN_TEMP,
+            STATE_WATER_COOL_MAX_TEMP,
             STATE_HOT_WATER_MIN_TEMP,
             STATE_HOT_WATER_MAX_TEMP,
         ):
@@ -1007,8 +1022,32 @@ class AirConditionerStatus(DeviceStatus):
                 limit = self._str_to_num(self.lookup_range(key))
             except (TypeError, ValueError, OverflowError):
                 continue
-            if limit:  # ThinQ also uses zero for an unreported temperature.
+            if limit is not None and limit > 0:  # Zero means an unreported temperature.
                 self._awhp_limits[key] = limit
+
+    def _water_limit(self, field, fallback):
+        """Only use a fallback for fields the model does not advertise."""
+        key = self._get_state_key(field)
+        if key in self._awhp_limits:
+            return self._awhp_limits[key]
+        if self._device.model_info.value_exist(key):
+            return None
+        return fallback
+
+    def water_temperature_range(self, operation_mode=None):
+        """Prefer the selected mode's bounds, retaining legacy two-limit models."""
+        mode = operation_mode or self.operation_mode
+        if mode is None:
+            return [None, None]
+        low = self._water_limit(STATE_WATER_MIN_TEMP, AWHP_MIN_TEMP)
+        high = self._water_limit(STATE_WATER_MAX_TEMP, AWHP_MAX_TEMP)
+        if mode == ACMode.HEAT.name:
+            low = self._water_limit(STATE_WATER_HEAT_MIN_TEMP, low)
+        elif mode == ACMode.COOL.name:
+            high = self._water_limit(STATE_WATER_COOL_MAX_TEMP, high)
+        if low is not None and high is not None and low > high:
+            return [None, None]
+        return [low, high]
 
     def water_limits_celsius(self, min_field, max_field):
         """Get independent lower and upper command limits in the native unit."""
@@ -1091,11 +1130,9 @@ class AirConditionerStatus(DeviceStatus):
     def operation_mode(self):
         """Return current device operation mode."""
         key = self._get_state_key(STATE_OPERATION_MODE)
-        if (value := self.lookup_enum(key, True)) is None:
-            return None
         try:
-            return ACMode(value).name
-        except ValueError:
+            return ACMode(self.lookup_enum(key, True)).name
+        except (TypeError, ValueError, OverflowError):
             return None
 
     @property
@@ -1333,7 +1370,16 @@ class AirConditionerStatus(DeviceStatus):
         """Return if AWHP is set in air or water mode."""
         if not self._device.is_air_to_water:
             return None
-        return self._awhp_temp_mode
+        if self._awhp_temp_mode is not None:
+            return self._awhp_temp_mode
+        # Older pumps only control water. A switchable model must first
+        # report the source before we can interpret an absolute temperature.
+        if (
+            self._device.model_info.enum_value(SUPPORT_AWHP_TEMP_MODE, AWHP_MODE_AIR)
+            is not None
+        ):
+            return None
+        return AWHP_MODE_WATER
 
     @property
     def water_in_current_temp(self):
@@ -1358,16 +1404,14 @@ class AirConditionerStatus(DeviceStatus):
         """Return AWHP water target minimum allowed temperature."""
         if not self._device.is_air_to_water:
             return None
-        key = self._get_state_key(STATE_WATER_MIN_TEMP)
-        return self._str_to_temp(self._data.get(key))
+        return self._device.conv_temp_unit(self.water_temperature_range()[0])
 
     @property
     def water_target_max_temp(self):
-        """Return AWHP water target maximun allowed temperature."""
+        """Return AWHP water target maximum allowed temperature."""
         if not self._device.is_air_to_water:
             return None
-        key = self._get_state_key(STATE_WATER_MAX_TEMP)
-        return self._str_to_temp(self._data.get(key))
+        return self._device.conv_temp_unit(self.water_temperature_range()[1])
 
     @property
     def mode_awhp_silent(self):

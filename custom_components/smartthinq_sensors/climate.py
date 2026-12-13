@@ -195,7 +195,7 @@ class LGEClimate(CoordinatorEntity, ClimateEntity):
 
 
 class LGEACClimate(LGEClimate):
-    """Air-to-Air climate device."""
+    """Air conditioner or air-to-water heat pump."""
 
     _attr_has_entity_name = True
     _attr_name = None
@@ -257,6 +257,11 @@ class LGEACClimate(LGEClimate):
     def supported_features(self) -> ClimateEntityFeature:
         """Return the list of supported features."""
         features = DEFAULT_AC_FEATURES
+        if self._device.is_air_to_water and None in (
+            self._device.target_temperature_min,
+            self._device.target_temperature_max,
+        ):
+            features &= ~ClimateEntityFeature.TARGET_TEMPERATURE
         if len(self.fan_modes) > 0:
             features |= ClimateEntityFeature.FAN_MODE
         if self.preset_modes:
@@ -296,6 +301,13 @@ class LGEACClimate(LGEClimate):
         modes = self._available_hvac_modes()
         return modes.get(op_mode, HVACMode.AUTO)
 
+    def _operation_mode_for(self, hvac_mode: HVACMode) -> str:
+        """Resolve a supported Home Assistant mode to a ThinQ mode."""
+        for operation, mode in self._available_hvac_modes().items():
+            if mode == hvac_mode:
+                return operation
+        raise ValueError(f"Invalid hvac_mode [{hvac_mode}]")
+
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target hvac mode."""
         if hvac_mode == HVACMode.OFF:
@@ -303,11 +315,7 @@ class LGEACClimate(LGEClimate):
             self._api.async_set_updated()
             return
 
-        modes = self._available_hvac_modes()
-        reverse_lookup = {v: k for k, v in modes.items()}
-        if (operation_mode := reverse_lookup.get(hvac_mode)) is None:
-            raise ValueError(f"Invalid hvac_mode [{hvac_mode}]")
-
+        operation_mode = self._operation_mode_for(hvac_mode)
         if not self._api.state.is_on:
             await self._device.power(True)
         if operation_mode != HVAC_MODE_NONE:
@@ -365,12 +373,23 @@ class LGEACClimate(LGEClimate):
 
     async def async_set_temperature(self, **kwargs) -> None:
         """Set new target temperature."""
+        new_temp = kwargs.get(ATTR_TEMPERATURE)
         if hvac_mode := kwargs.get(ATTR_HVAC_MODE):
+            # HA checks the current range. Check the requested range before
+            # sending any power or mode command in a combined service call.
+            if (
+                self._device.is_air_to_water
+                and new_temp is not None
+                and hvac_mode != HVACMode.OFF
+            ):
+                self._device.validate_target_temp(
+                    new_temp, self._operation_mode_for(hvac_mode)
+                )
             await self.async_set_hvac_mode(HVACMode(hvac_mode))
             if hvac_mode == HVACMode.OFF:
                 return
 
-        if (new_temp := kwargs.get(ATTR_TEMPERATURE)) is not None:
+        if new_temp is not None:
             await self._device.set_target_temp(new_temp)
             self._api.async_set_updated()
 

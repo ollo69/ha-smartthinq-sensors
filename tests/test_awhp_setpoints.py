@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, call, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.const import CONF_REGION, CONF_TOKEN
 
 from custom_components.smartthinq_sensors import LGEDevice
@@ -27,20 +28,27 @@ from custom_components.smartthinq_sensors.wideq.devices.ac import (
 )
 
 MODE = "airState.miscFuncState.awhpTempSwitch"
+OP_MODE = "airState.opMode"
+POWER = "airState.operation"
 WATER_MIN = "airState.tempState.waterTempCoolMin"
 WATER_MAX = "airState.tempState.waterTempHeatMax"
+HEAT_MIN = "airState.tempState.waterTempHeatMin"
+COOL_MAX = "airState.tempState.waterTempCoolMax"
 TANK_MIN = "airState.tempState.hotWaterTempMin"
 TANK_MAX = "airState.tempState.hotWaterTempMax"
 TARGET = "airState.tempState.target"
 TANK_TARGET = "airState.tempState.hotWaterTarget"
 TEST_URI = "https://lg.example/v1/"
 
+# The AWHP reports both pairs even when only heating and auto are selectable.
+WATER_LIMITS = {MODE: 1, WATER_MIN: 5, COOL_MAX: 24, HEAT_MIN: 20, WATER_MAX: 65}
+
 
 def snapshot(values):
     return {
         "snapshot": {
-            "airState.operation": 1,
-            "airState.opMode": 4,
+            POWER: 1,
+            OP_MODE: 4,
             TARGET: 20,
             **values,
         }
@@ -62,7 +70,7 @@ def expected_command(field, value):
     )
 
 
-def fake_client(model_type, initial):
+def fake_client(model_type, initial, *, model_values=None):
     def enum(mapping):
         return {"data_type": "Enum", "value_mapping": mapping}
 
@@ -72,9 +80,13 @@ def fake_client(model_type, initial):
         "Info": {"modelType": model_type},
         "ControlDevice": {},
         "Value": {
-            "airState.operation": enum({"0": ACOp.OFF.value, "1": ACOp.ON.value}),
-            "airState.opMode": enum({"4": ACMode.HEAT.value}),
-            "support.airState.opMode": enum({"4": ACMode.HEAT.value}),
+            POWER: enum({"0": ACOp.OFF.value, "1": ACOp.ON.value}),
+            OP_MODE: enum(
+                {"0": ACMode.COOL.value, "3": ACMode.AI.value, "4": ACMode.HEAT.value}
+            ),
+            "support.airState.opMode": enum(
+                {"4": ACMode.AI.value, "5": ACMode.HEAT.value}
+            ),
             MODE: enum({"0": "@AIR", "1": "@WATER"}),
             TARGET: {
                 "data_type": "Range",
@@ -83,6 +95,7 @@ def fake_client(model_type, initial):
             "support.pacMode": enum({"1": "@HOTWATER"}),
             "TempCelToFah": enum({str(c): f for c, f in lut.items()}),
             "TempFahToCel": enum({str(f): c for c, f in lut.items()}),
+            **(model_values or {}),
         },
     }
     info = DeviceInfo(
@@ -111,8 +124,12 @@ def fake_client(model_type, initial):
 
 @pytest.fixture
 def make_pump(hass):
-    async def create(unit=TemperatureUnit.CELSIUS, *, model_type="AWHP", **initial):
-        client, read, write = fake_client(model_type, initial)
+    async def create(
+        unit=TemperatureUnit.CELSIUS, *, model_type="AWHP", model_values=None, **initial
+    ):
+        client, read, write = fake_client(
+            model_type, initial, model_values=model_values
+        )
         api = LGEDevice(AirConditionerDevice(client, client.devices[0], unit), hass)
         assert await api.init_device()
         write.reset_mock()
@@ -237,7 +254,8 @@ async def test_air_conditioner_keeps_its_model_limits(make_pump):
     write.assert_not_awaited()
 
 
-async def test_home_assistant_service_uses_new_limits_and_next_report(hass):
+@pytest.fixture
+async def setup_climate(hass):
     client, read, write = fake_client("AWHP", {MODE: 0})
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -257,25 +275,135 @@ async def test_home_assistant_service_uses_new_limits_and_next_report(hass):
         try:
             await hass.async_block_till_done()
             [entity] = hass.states.async_all("climate")
-            assert entity.attributes["max_temp"] == 30
             coordinator = hass.data[DOMAIN][LGE_DEVICES][DeviceType.AC][0].coordinator
-            read.return_value = snapshot(
-                {MODE: 1, WATER_MIN: 20, WATER_MAX: 60, TARGET: 40}
-            )
-            await coordinator.async_refresh()
-            await hass.async_block_till_done()
-            assert hass.states.get(entity.entity_id).attributes["max_temp"] == 60
-            write.reset_mock()
-            await hass.services.async_call(
-                "climate",
-                "set_temperature",
-                {"entity_id": entity.entity_id, "temperature": 45},
-                blocking=True,
-            )
-            assert write.await_args_list == [expected_command(TARGET, 45)]
-            # The cloud acknowledged the command but still reports 40 on the next read.
-            await coordinator.async_refresh()
-            await hass.async_block_till_done()
-            assert hass.states.get(entity.entity_id).attributes["temperature"] == 40
+            yield entity, coordinator, read, write
         finally:
             await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_home_assistant_service_uses_new_limits_and_next_report(
+    hass, setup_climate
+):
+    entity, coordinator, read, write = setup_climate
+    assert entity.attributes["max_temp"] == 30
+    read.return_value = snapshot({MODE: 1, WATER_MIN: 20, WATER_MAX: 60, TARGET: 40})
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity.entity_id).attributes["max_temp"] == 60
+    write.reset_mock()
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {"entity_id": entity.entity_id, "temperature": 45},
+        blocking=True,
+    )
+    assert write.await_args_list == [expected_command(TARGET, 45)]
+    # The cloud acknowledged the command but still reports 40 on the next read.
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity.entity_id).attributes["temperature"] == 40
+
+
+async def test_water_limits_follow_mode_even_when_off(make_pump):
+    climate, _, report, write = await make_pump(
+        **{**WATER_LIMITS, POWER: 0, TARGET: 42}
+    )
+    assert climate.hvac_mode == "off"
+    assert (climate.min_temp, climate.max_temp) == (20, 65)
+    for temp in (19, 66):
+        with pytest.raises(ValueError, match="out of range"):
+            await climate.async_set_temperature(temperature=temp)
+    write.assert_not_awaited()
+    for temp in (20, 42, 65):
+        await climate.async_set_temperature(temperature=temp)
+    assert write.await_args_list == [expected_command(TARGET, t) for t in (20, 42, 65)]
+
+    await report({OP_MODE: 0, COOL_MAX: "24", HEAT_MIN: 0})
+    assert (climate.min_temp, climate.max_temp) == (5, 24)
+    with pytest.raises(ValueError, match="out of range"):
+        await climate.async_set_temperature(temperature=25)
+    write.assert_not_awaited()
+    await report({OP_MODE: 4, WATER_MAX: "55", HEAT_MIN: "invalid"})
+    assert (climate.min_temp, climate.max_temp) == (20, 55)
+
+
+async def test_validate_temperature_before_starting_heat(hass, setup_climate):
+    entity, coordinator, read, write = setup_climate
+    read.return_value = snapshot({**WATER_LIMITS, POWER: 0, OP_MODE: 3})
+    await coordinator.async_refresh()
+    write.reset_mock()
+    data = {"entity_id": entity.entity_id, "hvac_mode": "heat", "temperature": 19}
+    with pytest.raises(ValueError, match="out of range"):
+        await hass.services.async_call(
+            "climate", "set_temperature", data, blocking=True
+        )
+    write.assert_not_awaited()
+    assert hass.states.get(entity.entity_id).state == "off"
+
+    data["temperature"] = 42
+    await hass.services.async_call("climate", "set_temperature", data, blocking=True)
+    assert write.await_args_list == [
+        expected_command(POWER, "1"),
+        expected_command(OP_MODE, "4"),
+        expected_command(TARGET, 42),
+    ]
+    assert hass.states.get(entity.entity_id).attributes["min_temp"] == 20
+
+
+async def test_cold_start_waits_for_declared_water_limits(make_pump):
+    climate, _, report, write = await make_pump(
+        model_values={
+            field: {"data_type": "string"} for field in (HEAT_MIN, WATER_MAX)
+        },
+        **{MODE: 1, WATER_MIN: 5, COOL_MAX: 24},
+    )
+    assert not climate.supported_features & ClimateEntityFeature.TARGET_TEMPERATURE
+    with pytest.raises(ValueError, match="limits"):
+        await climate.async_set_temperature(temperature=70)
+    write.assert_not_awaited()
+    await report({HEAT_MIN: 20, WATER_MAX: 65})
+    assert (climate.min_temp, climate.max_temp) == (20, 65)
+    assert climate.supported_features & ClimateEntityFeature.TARGET_TEMPERATURE
+    await climate.async_set_temperature(temperature=65)
+    assert write.await_args_list == [expected_command(TARGET, 65)]
+
+
+async def test_switchable_pump_needs_a_confirmed_source_before_first_write(make_pump):
+    climate, _, report, write = await make_pump(
+        model_values={
+            f"support.{MODE}": {
+                "data_type": "enum",
+                "value_mapping": {"0": "@AIR", "1": "@WATER"},
+            }
+        },
+        **{HEAT_MIN: 20, WATER_MAX: 65},
+    )
+    assert not climate.supported_features & ClimateEntityFeature.TARGET_TEMPERATURE
+    with pytest.raises(ValueError, match="limits"):
+        await climate.async_set_temperature(temperature=65)
+    write.assert_not_awaited()
+    await report({MODE: 0})
+    assert (climate.min_temp, climate.max_temp) == (16, 30)
+    assert climate.supported_features & ClimateEntityFeature.TARGET_TEMPERATURE
+
+
+async def test_off_with_unknown_mode_does_not_expose_mixed_limits(hass, setup_climate):
+    entity, coordinator, read, _ = setup_climate
+    read.return_value = {"snapshot": {**WATER_LIMITS, POWER: 0}}
+    await coordinator.async_refresh()
+    state = hass.states.get(entity.entity_id)
+    assert state.state == "off"
+    assert (
+        not state.attributes["supported_features"]
+        & ClimateEntityFeature.TARGET_TEMPERATURE
+    )
+
+
+async def test_contradictory_bounds_block_writes_until_corrected(make_pump):
+    climate, _, report, write = await make_pump(**WATER_LIMITS)
+    await report({WATER_MAX: 15})
+    with pytest.raises(ValueError, match="limits"):
+        await climate.async_set_temperature(temperature=42)
+    write.assert_not_awaited()
+    await report({WATER_MAX: 65})
+    assert (climate.min_temp, climate.max_temp) == (20, 65)
