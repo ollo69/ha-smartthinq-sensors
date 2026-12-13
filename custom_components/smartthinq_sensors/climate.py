@@ -280,6 +280,18 @@ class LGEACClimate(LGEClimate):
         return UnitOfTemperature.CELSIUS
 
     @property
+    def available(self) -> bool:
+        """A missing power or running mode is not proof of an AWHP shutdown."""
+        if not self._device.is_air_to_water:
+            return super().available
+        state = self._api.state
+        return (
+            super().available
+            and state.operation is not None
+            and (not state.is_on or state.operation_mode is not None)
+        )
+
+    @property
     def hvac_mode(self) -> HVACMode:
         """Return hvac operation i.e. heat, cool mode."""
         op_mode: str | None = self._api.state.operation_mode
