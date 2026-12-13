@@ -36,7 +36,7 @@ class TempUnitConversion:
         self._f2c_map = None
         self._c2f_map = None
 
-    def f2c(self, value, model_info):
+    def f2c(self, value, model_info, *, require_mapping=False):
         """Convert Fahrenheit to Celsius temperatures based on model info."""
 
         # Unbelievably, SmartThinQ devices have their own lookup tables
@@ -45,8 +45,13 @@ class TempUnitConversion:
         # precise control requires using the custom LUT.
 
         if self._f2c_map is None:
-            mapping = model_info.value("TempFahToCel").options
+            table = model_info.value("TempFahToCel")
+            if table is None:
+                raise ValueError("LG model has no Fahrenheit setpoint conversion table")
+            mapping = table.options
             self._f2c_map = {int(f): c for f, c in mapping.items()}
+        if require_mapping and value not in self._f2c_map:
+            raise ValueError(f"No LG conversion for Fahrenheit setpoint: {value}")
         return self._f2c_map.get(value, value)
 
     def c2f(self, value, model_info):
