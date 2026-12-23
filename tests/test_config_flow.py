@@ -3,7 +3,6 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant import config_entries, data_entry_flow
 from homeassistant.const import (
@@ -15,6 +14,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 
+from .ha_test_helpers import MockConfigEntry
 from custom_components.smartthinq_sensors.const import (
     CONF_LANGUAGE,
     CONF_OAUTH2_URL,
