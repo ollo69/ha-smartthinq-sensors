@@ -28,7 +28,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback, current_platform
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import LGEDevice
@@ -49,6 +48,7 @@ from .const import (
 )
 from .device_helpers import (
     DEVICE_ICONS,
+    UNDEFINED,
     WASH_DEVICE_TYPES,
     LGEBaseDevice,
     get_entity_name,

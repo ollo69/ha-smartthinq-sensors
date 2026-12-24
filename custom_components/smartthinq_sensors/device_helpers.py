@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from homeassistant.const import STATE_OFF, STATE_ON, UnitOfTemperature
+from homeassistant.helpers import typing as ha_typing
 from homeassistant.util.dt import utcnow
 
 from . import LGEDevice
@@ -25,6 +26,12 @@ from .const import (
     DEFAULT_SENSOR,
 )
 from .wideq import WM_DEVICE_TYPES, DeviceType, StateOptions, TemperatureUnit
+
+# Home Assistant 2026.12 replaced UNDEFINED (removal 2027.12) with Undefined. Older
+# versions only have UNDEFINED.
+UNDEFINED = (
+    ha_typing.Undefined if hasattr(ha_typing, "Undefined") else ha_typing.UNDEFINED
+)
 
 STATE_LOOKUP = {
     StateOptions.OFF: STATE_OFF,

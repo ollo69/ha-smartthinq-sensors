@@ -16,7 +16,6 @@ from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import LGEDevice
@@ -32,6 +31,7 @@ from .const import (
 from .device_helpers import (
     DEVICE_ICONS,
     STATE_LOOKUP,
+    UNDEFINED,
     WASH_DEVICE_TYPES,
     LGEBaseDevice,
     get_entity_name,
