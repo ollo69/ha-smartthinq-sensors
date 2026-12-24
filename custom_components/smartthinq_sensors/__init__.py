@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import timedelta
 import logging
+from typing import Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
@@ -464,20 +465,22 @@ class LGEDevice:
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for the device."""
-        data = DeviceInfo(
-            identifiers={(DOMAIN, self._device_id)},
-            name=self._name,
-            manufacturer="LG",
-            model=f"{self._model} ({self._type.name})",
-        )
+        # Newer Home Assistant versions make DeviceInfo a dataclass, and setting a key
+        # on it afterwards is deprecated: collect the fields and build it once.
+        info: dict[str, Any] = {
+            "identifiers": {(DOMAIN, self._device_id)},
+            "name": self._name,
+            "manufacturer": "LG",
+            "model": f"{self._model} ({self._type.name})",
+        }
         if self._firmware:
-            data["sw_version"] = self._firmware
+            info["sw_version"] = self._firmware
         if self._mac and not self._root_dev_id:
-            data["connections"] = {(dr.CONNECTION_NETWORK_MAC, self._mac)}
+            info["connections"] = {(dr.CONNECTION_NETWORK_MAC, self._mac)}
         if self._root_dev_id:
-            data["via_device"] = (DOMAIN, self._root_dev_id)
+            info["via_device"] = (DOMAIN, self._root_dev_id)
 
-        return data
+        return DeviceInfo(**info)
 
     @property
     def coordinator(self) -> DataUpdateCoordinator | None:
