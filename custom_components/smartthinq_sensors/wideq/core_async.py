@@ -66,7 +66,6 @@ V2_AUTH_PATH = "/oauth/1.0/oauth2/token"
 V2_OAUTH_URL_KEY = "empOauthBaseUri"
 V2_USER_INFO = "/users/profile"
 V2_EMP_SESS_URL = "https://emp-oauth.lgecloud.com/emp/oauth2/token/empsession"
-OAUTH_LOGIN_HOST = "us.m.lgaccount.com"
 OAUTH_LOGIN_PATH = "login/signIn"
 OAUTH_REDIRECT_PATH = "login/iabClose"
 OAUTH_REDIRECT_URI = f"https://kr.m.lgaccount.com/{OAUTH_REDIRECT_PATH}"
@@ -855,10 +854,6 @@ class Gateway:
                 fragment=None,
             )
         )
-        url_netloc = OAUTH_LOGIN_HOST
-        if url_base_parsed.port:
-            url_netloc += f":{url_base_parsed.port}"
-
         redir_param = "callback_url" if use_oauth2 else "redirect_uri"
         state_param = "oauth2State" if use_oauth2 else "state"
         query = {
@@ -880,7 +875,7 @@ class Gateway:
         url_login = urlunparse(
             ParseResult(
                 scheme=url_base_parsed.scheme,
-                netloc=url_netloc,
+                netloc=url_base_parsed.netloc,
                 path=urljoin(url_base_parsed.path, OAUTH_LOGIN_PATH),
                 params=None,
                 query=url_query,
