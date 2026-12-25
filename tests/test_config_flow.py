@@ -102,6 +102,31 @@ async def test_form(hass, connect):
     assert len(mock_setup_entry.mock_calls) == 1
 
 
+async def test_redirect_login_link(hass, connect):
+    """Keep the original login link when an invalid callback is submitted."""
+    login_url = "https://example.com/login?country=US&language=en-US"
+    connect.return_value.get_login_url = AsyncMock(return_value=login_url)
+    connect.return_value.get_oauth_info_from_url = AsyncMock(return_value=None)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_USER},
+        data={**CONFIG_DATA, CONF_USE_REDIRECT: True},
+    )
+    assert result["step_id"] == "url"
+    assert result["description_placeholders"]["login_url"] == login_url
+
+    retry = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={
+            "login_url": "https://example.com/edited",
+            "callback_url": "https://example.com/invalid",
+        },
+    )
+    assert retry["errors"] == {CONF_BASE: "invalid_url"}
+    assert retry["description_placeholders"] == result["description_placeholders"]
+
+
 @pytest.mark.parametrize(
     "error,reason",
     [

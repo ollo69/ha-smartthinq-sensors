@@ -36,7 +36,7 @@
           "login_url": "SmartThinQ Login URL",
           "callback_url": "Weiterleitungs URL"
         },
-        "description": "Melde Dich mit der URL im ersten Feld mit Deinen bekannten Anmeldedaten bei SmartThinQ an und kopiere die URL, auf die Du nach dem Login weitergeleitet wirst in das zweite Feld. Du kannst Dein Feedback über das Setup [hier]({pat_url}) teilen.",
+        "description": "[Bei SmartThinQ anmelden]({login_url}). Kopiere nach der Anmeldung die vollständige Weiterleitungsadresse aus der Adressleiste des Browsers und füge sie in das zweite Feld ein. Du kannst Dein Feedback über das Setup [hier]({pat_url}) teilen.",
         "title": "SmartThinQ LGE Sensors - Anmelden"
       },
       "token": {

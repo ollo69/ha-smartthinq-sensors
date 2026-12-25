@@ -36,7 +36,7 @@
           "login_url": "URL de connexion SmartThinQ",
           "callback_url": "URL de redirection"
         },
-        "description": "Utilisez l'URL dans le premier champ pour vous connecter à SmartThinQ avec vos informations d'identification, puis collez l'URL où le navigateur est redirigé après la connexion dans le deuxième champ. Partagez vos commentaires sur votre configuration [ici]({pat_url}).",
+        "description": "[Se connecter à SmartThinQ]({login_url}). Après la connexion, copiez l’URL de redirection depuis la barre d’adresse du navigateur et collez-la dans le deuxième champ. Partagez vos commentaires sur votre configuration [ici]({pat_url}).",
         "title": "Capteurs SmartThinQ LGE - Authentification"
       },
       "token": {

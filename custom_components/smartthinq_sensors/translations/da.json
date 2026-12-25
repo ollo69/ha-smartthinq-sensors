@@ -36,7 +36,7 @@
           "login_url": "SmartThinQ login URL",
           "callback_url": "Videresendelses URL"
         },
-        "description": "Brug URL'en i det første felt for at logge ind i SmartThinQ med dine informationer og indsæt bagefter URL'en til der, hvor din browser blev videresendt til efter login i det andet felt. Del feedback omkring dit setup [her]({pat_url}).",
+        "description": "[Log ind på SmartThinQ]({login_url}). Kopiér derefter den adresse, du bliver omdirigeret til, fra browserens adresselinje, og indsæt den i det andet felt. Del feedback omkring dit setup [her]({pat_url}).",
         "title": "SmartThinQ LGE Sensors - Godkendelse"
       },
       "token": {

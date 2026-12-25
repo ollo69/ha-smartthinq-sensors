@@ -216,19 +216,18 @@ class SmartThinQFlowHandler(ConfigFlow, domain=DOMAIN):
             return self._save_config_entry()
 
         self._login_url = await lge_auth.get_login_url()
-        if not self._login_url:
-            return self._show_form("error_url")
-
         return await self.async_step_url()
 
     async def async_step_url(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Parse the response url for oauth data and submit for save."""
+        if not self._login_url:
+            return self._show_form("error_url")
+
+        placeholders = {CONF_LOGIN: self._login_url, "pat_url": INT_COMM_URL}
         if not user_input:
-            return self._show_form(
-                step_id="url", description_placeholders={"pat_url": INT_COMM_URL}
-            )
+            return self._show_form(step_id="url", description_placeholders=placeholders)
 
         url = user_input[CONF_URL]
         lge_auth = LGEAuthentication(
@@ -239,7 +238,7 @@ class SmartThinQFlowHandler(ConfigFlow, domain=DOMAIN):
             return self._show_form(
                 errors="invalid_url",
                 step_id="url",
-                description_placeholders={"pat_url": INT_COMM_URL},
+                description_placeholders=placeholders,
             )
 
         self._token = oauth_info["refresh_token"]
