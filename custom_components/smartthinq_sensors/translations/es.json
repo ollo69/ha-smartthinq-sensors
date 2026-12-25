@@ -23,7 +23,7 @@
                     "login_url": "URL de acceso a SmartThinQ",
                     "callback_url": "URL de redireccionamiento"
                 },
-                "description": "Usa la URL en el primer campo para iniciar sesión con tus credenciales de SmartThinQ, luego pega en el segundo campo la URL donde se redirige el navegador después del inicio de sesión.",
+                "description": "[Iniciar sesión en SmartThinQ]({login_url}). Después de iniciar sesión, copia la URL de redirección de la barra de direcciones del navegador y pégala en el segundo campo.",
                 "title": "Sensores SmartThinQ LGE - Autenticación"
             },
             "token": {

@@ -35,7 +35,7 @@
                     "login_url": "URL logowania SmartThinQ",
                     "callback_url": "URL przekierowania"
                 },
-                "description": "Skopiuj i otwórz adres URL z pierwszego pola, aby zalogować się do SmartThinQ, a następnie po zalogowaniu się na konto SmartThinQ w drugie pole wklej adres URL, na który przekierowała cię przeglądarka po zalogowaniu.",
+                "description": "[Zaloguj się do SmartThinQ]({login_url}). Po zalogowaniu skopiuj z paska adresu przeglądarki pełny adres URL przekierowania i wklej go w drugim polu.",
                 "title": "Sensory SmartThinQ LGE - Autoryzacja"
             },
             "token": {

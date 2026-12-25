@@ -36,7 +36,7 @@
                     "login_url": "SmartThinQ prihlasovacie URL",
                     "callback_url": "Spätná URL"
                 },
-                "description": "Pomocou URL v prvom poli vykonajte prihlásenie do SmartThinQ a potom vložte URL, ktorú vygeneruje prehliadač po prihlásení, do druhého poľa.",
+                "description": "[Prihláste sa do SmartThinQ]({login_url}). Po prihlásení skopírujte adresu URL presmerovania z panela s adresou prehliadača a vložte ju do druhého poľa.",
                 "title": "SmartThinQ LGE Sensors - Autentifikácia"
             },
             "token": {
