@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 import logging
+from time import monotonic
 
 from ..backports.functools import cached_property
 from ..const import AirConditionerFeatures, TemperatureUnit
@@ -113,6 +114,14 @@ STATE_WATER_IN_TEMP = ["WaterInTempCur", "airState.tempState.inWaterCurrent"]
 STATE_WATER_OUT_TEMP = ["WaterTempCur", "airState.tempState.outWaterCurrent"]
 STATE_WATER_MIN_TEMP = ["WaterTempCoolMin", "airState.tempState.waterTempCoolMin"]
 STATE_WATER_MAX_TEMP = ["WaterTempHeatMax", "airState.tempState.waterTempHeatMax"]
+STATE_HEAT_OUTPUT = ["HeatOutput", "airState.calorie.onCurrent"]
+STATE_WATER_CONTROL = ["AwhpWaterControl", "airState.miscFuncState.awhpWaterControl"]
+STATE_DIAGNOSIS_CODE = ["DiagCode", "airState.diagCode"]
+STATE_ECO_HOT_WATER = ["EcoHotWater", "airState.miscFuncState.ecoHotWater"]
+STATE_QUICK_HOT_WATER = ["PowerHotWater", "airState.miscFuncState.powerHotWater"]
+STATE_CIRCUIT2_INSTALLED = ["Circuit2OnOff", "airState.2ndCircuit.onOff"]
+STATE_CIRCUIT2_OUT_TEMP = ["Water2TempCur", "airState.2nd.tempState.outWaterCurrent"]
+STATE_CIRCUIT2_TARGET = ["Temp2Cfg", "airState.2nd.tempState.target"]
 STATE_HOT_WATER_TEMP = ["HotWaterTempCur", "airState.tempState.hotWaterCurrent"]
 STATE_HOT_WATER_TARGET_TEMP = ["HotWaterTempCfg", "airState.tempState.hotWaterTarget"]
 STATE_HOT_WATER_MIN_TEMP = ["HotWaterTempMin", "airState.tempState.hotWaterTempMin"]
@@ -123,6 +132,19 @@ STATE_MODE_AWHP_SILENT = ["SilentMode", "airState.miscFuncState.silentAWHP"]
 CMD_STATE_HOT_WATER_MODE = [CTRL_BASIC, "Set", STATE_HOT_WATER_MODE]
 CMD_STATE_HOT_WATER_TARGET_TEMP = [CTRL_BASIC, "Set", STATE_HOT_WATER_TARGET_TEMP]
 CMD_STATE_MODE_AWHP_SILENT = [CTRL_BASIC, "Set", STATE_MODE_AWHP_SILENT]
+
+WATER_CONTROL_TEXT = {
+    "@ALL_OUTLET": "outlet",
+    "@COOL_INLET": "cool_inlet",
+    "@HEAT_INLET": "heat_inlet",
+    "@ALL_INLET": "inlet",
+}
+
+# The reported heat output can get stuck while electrical power keeps changing.
+# It is ignored if unchanged for this time (seconds) while the electrical power
+# moved by at least this span (watt).
+STUCK_HEAT_SECONDS = 240
+STUCK_HEAT_POWER_SPAN = 100
 
 CMD_ENABLE_EVENT_V2 = ["allEventEnable", "Set", "airState.mon.timeout"]
 
@@ -296,6 +318,8 @@ class AirConditionerDevice(Device):
 
         self._current_power = None
         self._current_power_supported = True
+
+        self._heat_watch = None
 
         self._filter_status = None
         self._filter_status_supported = True
@@ -906,6 +930,28 @@ class AirConditionerDevice(Device):
         keys = self._get_cmd_keys(CMD_ENABLE_EVENT_V2)
         await self.set(keys[0], keys[1], key=keys[2], value="70", ctrl_path="control")
 
+    def _drop_stuck_heat_output(self, res: dict) -> None:
+        """Remove the heat output from the snapshot when it is stuck."""
+        if not (self.is_air_to_water and self.model_info.is_info_v2):
+            return
+        heat_key = STATE_HEAT_OUTPUT[1]
+        heat = AirConditionerStatus.to_int_or_none(res.get(heat_key))
+        power = AirConditionerStatus.to_int_or_none(res.get(STATE_POWER[1]))
+        if heat is None or power is None:
+            return
+        now = monotonic()
+        if self._heat_watch is None or self._heat_watch[0] != heat:
+            self._heat_watch = (heat, now, power, power)
+            return
+        _, since, low, high = self._heat_watch
+        low, high = min(low, power), max(high, power)
+        self._heat_watch = (heat, since, low, high)
+        # 0 is the normal value while the compressor is not running
+        if heat == 0 or now - since < STUCK_HEAT_SECONDS:
+            return
+        if high - low >= STUCK_HEAT_POWER_SPAN:
+            res.pop(heat_key)
+
     async def _get_device_info(self):
         """
         Call additional method to get device information for API v1.
@@ -937,6 +983,8 @@ class AirConditionerDevice(Device):
         )
         if not res:
             return None
+
+        self._drop_stuck_heat_output(res)
 
         # update power for ACv1
         if self._should_poll and not self.is_air_to_water:
@@ -1377,6 +1425,114 @@ class AirConditionerStatus(DeviceStatus):
         key = self._get_state_key(STATE_HOT_WATER_MAX_TEMP)
         return self._str_to_temp(self._data.get(key))
 
+    def _awhp_state_key(self, state_key, *, second_circuit=False):
+        """Return the key of an AWHP state, None if not reported by the device."""
+        if not (self._device.is_air_to_water and self.is_info_v2):
+            return None
+        if second_circuit:
+            installed_key = self._get_state_key(STATE_CIRCUIT2_INSTALLED)
+            if self.lookup_enum(installed_key, True) != MODE_ON:
+                return None
+        key = self._get_state_key(state_key)
+        return key if self._data.get(key) is not None else None
+
+    def _awhp_temp(self, state_key, feature, *, second_circuit=False):
+        """Return an AWHP temperature."""
+        if not (key := self._awhp_state_key(state_key, second_circuit=second_circuit)):
+            return None
+        if (value := self._str_to_temp(self._data[key])) is None:
+            return None
+        return self._update_feature(feature, value, False)
+
+    def _awhp_flag(self, state_key, feature):
+        """Return an AWHP on/off state."""
+        if not (key := self._awhp_state_key(state_key)):
+            return None
+        if (value := self.lookup_enum(key, True)) is None:
+            return None
+        return self._update_feature(feature, value == MODE_ON, False)
+
+    @property
+    def heat_output(self):
+        """Return AWHP current heat output in watt."""
+        if not (key := self._awhp_state_key(STATE_HEAT_OUTPUT)):
+            return None
+        if (value := self.to_int_or_none(self._data[key])) is None:
+            return None
+        return self._update_feature(AirConditionerFeatures.HEAT_OUTPUT, value, False)
+
+    @property
+    def first_circuit_target(self):
+        """Return AWHP first circuit target as reported by the device."""
+        return self._awhp_temp(
+            STATE_TARGET_TEMP, AirConditionerFeatures.FIRST_CIRCUIT_TARGET
+        )
+
+    @property
+    def second_circuit_target(self):
+        """Return AWHP second circuit target as reported by the device."""
+        return self._awhp_temp(
+            STATE_CIRCUIT2_TARGET,
+            AirConditionerFeatures.SECOND_CIRCUIT_TARGET,
+            second_circuit=True,
+        )
+
+    @property
+    def second_circuit_out_temp(self):
+        """Return AWHP second circuit out water temperature."""
+        return self._awhp_temp(
+            STATE_CIRCUIT2_OUT_TEMP,
+            AirConditionerFeatures.SECOND_CIRCUIT_OUT_TEMP,
+            second_circuit=True,
+        )
+
+    @property
+    def eco_hot_water(self):
+        """Return AWHP eco hot water status."""
+        return self._awhp_flag(
+            STATE_ECO_HOT_WATER, AirConditionerFeatures.ECO_HOT_WATER
+        )
+
+    @property
+    def quick_hot_water(self):
+        """Return AWHP quick hot water heating status."""
+        return self._awhp_flag(
+            STATE_QUICK_HOT_WATER, AirConditionerFeatures.QUICK_HOT_WATER
+        )
+
+    @property
+    def water_control(self):
+        """Return if AWHP is controlled by outlet or inlet water temperature."""
+        if not (key := self._awhp_state_key(STATE_WATER_CONTROL)):
+            return None
+        if (value := self.lookup_enum(key, True)) is None:
+            return None
+        return self._update_feature(
+            AirConditionerFeatures.WATER_CONTROL,
+            WATER_CONTROL_TEXT.get(value, value),
+            False,
+        )
+
+    @property
+    def awhp_operation_mode(self):
+        """Return AWHP operation mode."""
+        if not self._awhp_state_key(STATE_OPERATION_MODE):
+            return None
+        if (mode := self.operation_mode) is None:
+            return None
+        return self._update_feature(
+            AirConditionerFeatures.AWHP_OPERATION_MODE, mode, False
+        )
+
+    @property
+    def diagnosis_code(self):
+        """Return AWHP diagnosis code, 0 when there is no error."""
+        if not (key := self._awhp_state_key(STATE_DIAGNOSIS_CODE)):
+            return None
+        if (value := self.to_int_or_none(self._data[key])) is None:
+            return None
+        return self._update_feature(AirConditionerFeatures.DIAGNOSIS_CODE, value, False)
+
     @property
     def reservation_sleep_time(self):
         """Return reservation sleep time in minutes."""
@@ -1401,6 +1557,15 @@ class AirConditionerStatus(DeviceStatus):
             self.lighting_display,
             self.water_in_current_temp,
             self.water_out_current_temp,
+            self.heat_output,
+            self.first_circuit_target,
+            self.second_circuit_target,
+            self.second_circuit_out_temp,
+            self.eco_hot_water,
+            self.quick_hot_water,
+            self.water_control,
+            self.awhp_operation_mode,
+            self.diagnosis_code,
             self.mode_awhp_silent,
             self.hot_water_current_temp,
             self.reservation_sleep_time,
