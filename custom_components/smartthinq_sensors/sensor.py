@@ -67,6 +67,10 @@ from .wideq import (
     WashDeviceFeatures,
     WaterHeaterFeatures,
 )
+from .wideq.devices.waterheater import (
+    NOTIFICATIONS as WATER_HEATER_NOTIFICATIONS,
+    OPERATING_STATES as WATER_HEATER_OPERATING_STATES,
+)
 
 # service definition
 SERVICE_REMOTE_START = "remote_start"
@@ -510,6 +514,40 @@ WATER_HEATER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.WATT,
+    ),
+    ThinQSensorEntityDescription(
+        key=WaterHeaterFeatures.OPERATING_STATE,
+        translation_key="water_heater_operating_state",
+        icon="mdi:heat-pump",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(WATER_HEATER_OPERATING_STATES.values()),
+    ),
+    ThinQSensorEntityDescription(
+        key=WaterHeaterFeatures.HOT_WATER_REMAIN,
+        translation_key="water_heater_hot_water_remaining",
+        icon="mdi:water-percent",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+    ),
+    ThinQSensorEntityDescription(
+        key=WaterHeaterFeatures.NOTIFICATION,
+        translation_key="water_heater_notification",
+        icon="mdi:message-alert-outline",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=list(WATER_HEATER_NOTIFICATIONS.values()),
+    ),
+    ThinQSensorEntityDescription(
+        key=WaterHeaterFeatures.FILTER_MAIN_LIFE,
+        translation_key="water_heater_filter_life",
+        icon="mdi:air-filter",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        feature_attributes={
+            "use_time": WaterHeaterFeatures.FILTER_MAIN_USE,
+            "max_time": WaterHeaterFeatures.FILTER_MAIN_MAX,
+        },
     ),
 )
 HOOD_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (

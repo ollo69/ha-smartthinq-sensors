@@ -48,5 +48,39 @@
       }
     },
     "title": "SmartThinQ LGE Sensors"
+  },
+  "entity": {
+    "sensor": {
+      "water_heater_operating_state": {
+        "name": "Betriebszustand",
+        "state": {
+          "off": "Aus",
+          "standby": "Bereit",
+          "heating_element": "Heizstab läuft",
+          "compressor": "Kompressor läuft",
+          "compressor_and_heating_element": "Kompressor und Heizstab laufen"
+        }
+      },
+      "water_heater_hot_water_remaining": {
+        "name": "Warmwasser-Vorrat"
+      },
+      "water_heater_notification": {
+        "name": "Meldung",
+        "state": {
+          "none": "Keine",
+          "clean_filter": "Filter reinigen",
+          "check_drain": "Ablauf prüfen",
+          "check_safety_valve": "Sicherheitsventil prüfen",
+          "system_error": "Systemfehler",
+          "power_save": "Stromsparen",
+          "water_leak": "Wasseraustritt",
+          "temperature_sensor_error": "Fehler Temperaturfühler",
+          "low_water": "Zu wenig Wasser"
+        }
+      },
+      "water_heater_filter_life": {
+        "name": "Filter-Restlaufzeit"
+      }
+    }
   }
 }

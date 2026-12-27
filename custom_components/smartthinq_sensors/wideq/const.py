@@ -164,7 +164,13 @@ class WaterHeaterFeatures(StrEnum):
     """Features for LG Water Heater devices."""
 
     ENERGY_CURRENT = "energy_current"
+    FILTER_MAIN_LIFE = "filter_main_life"
+    FILTER_MAIN_MAX = "filter_main_max"
+    FILTER_MAIN_USE = "filter_main_use"
+    HOT_WATER_REMAIN = "hot_water_remaining"
     HOT_WATER_TEMP = "hot_water_temperature"
+    NOTIFICATION = "notification"
+    OPERATING_STATE = "operating_state"
 
 
 class MicroWaveFeatures(StrEnum):
