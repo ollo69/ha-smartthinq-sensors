@@ -121,6 +121,13 @@ AC_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
         turn_on_fn=lambda x: x.device.set_mode_awhp_silent(True),
         available_fn=lambda x: x.is_power_on,
     ),
+    ThinQSwitchEntityDescription(
+        key=AirConditionerFeatures.SECOND_CIRCUIT,
+        name="Second circuit",
+        icon="mdi:heating-coil",
+        turn_off_fn=lambda x: x.device.set_second_circuit(False),
+        turn_on_fn=lambda x: x.device.set_second_circuit(True),
+    ),
 )
 MICROWAVE_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(

@@ -46,6 +46,7 @@ class AirConditionerFeatures(StrEnum):
     PM25 = "pm25"
     RESERVATION_SLEEP_TIME = "reservation_sleep_time"
     ROOM_TEMP = "room_temperature"
+    SECOND_CIRCUIT = "second_circuit"
     WATER_IN_TEMP = "water_in_temperature"
     WATER_OUT_TEMP = "water_out_temperature"
 
