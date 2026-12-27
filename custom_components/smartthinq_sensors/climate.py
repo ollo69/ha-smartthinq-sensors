@@ -189,6 +189,29 @@ class LGEClimate(CoordinatorEntity, ClimateEntity):
         """Return True if entity is available."""
         return self._api.available
 
+    @property
+    def native_current_temperature(self) -> float | None:
+        """Return the current temperature, None if the device has no such value."""
+        return None
+
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        # Home Assistant before 2026.11 only knows the names without "native_"
+
+        @property
+        def temperature_unit(self) -> str:
+            """Return the unit of measurement used by the platform."""
+            return self.native_temperature_unit
+
+        @property
+        def current_temperature(self) -> float | None:
+            """Return the current temperature."""
+            return self.native_current_temperature
+
+        @property
+        def target_temperature(self) -> float | None:
+            """Return the temperature we try to reach."""
+            return self.native_target_temperature
+
     async def async_set_sleep_time(self, sleep_time: int) -> None:
         """Call the set sleep time command for AC devices."""
         raise NotImplementedError()
@@ -273,7 +296,7 @@ class LGEACClimate(LGEClimate):
         return self._device.target_temperature_step
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement used by the platform."""
         if self._device.temperature_unit == TemperatureUnit.FAHRENHEIT:
             return UnitOfTemperature.FAHRENHEIT
@@ -350,7 +373,7 @@ class LGEACClimate(LGEClimate):
         return [PRESET_NONE] + list(modes.values())
 
     @property
-    def current_temperature(self) -> float:
+    def native_current_temperature(self) -> float:
         """Return the current temperature."""
         return self._api.state.current_temp
 
@@ -359,7 +382,7 @@ class LGEACClimate(LGEClimate):
         return self._api.state.device_features.get(AirConditionerFeatures.HUMIDITY)
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Return the temperature we try to reach."""
         return self._api.state.target_temp
 
@@ -488,7 +511,7 @@ class LGERefrigeratorClimate(LGEClimate):
         return self._wrap_device.device.target_temperature_step
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement used by the platform."""
         if self._api.state:
             unit = self._api.state.temp_unit
@@ -496,7 +519,7 @@ class LGERefrigeratorClimate(LGEClimate):
         return UnitOfTemperature.CELSIUS
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         target_temp = self.entity_description.temp_fn(self._wrap_device)
         if target_temp is None:
