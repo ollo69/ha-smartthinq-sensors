@@ -58,8 +58,8 @@ def test_features() -> None:
         "operating_state": "compressor",
         "hot_water_remaining": 100,
         "notification": "clean_filter",
-        "filter_main_life": 100,
-        "filter_main_use": 0,
+        "filter_main_life": 0,
+        "filter_main_use": 4320,
         "filter_main_max": 4320,
     }
 
@@ -88,10 +88,14 @@ def test_notification(code, expected) -> None:
     assert _features({NOTIFICATION: code})[1]["notification"] == expected
 
 
-def test_filter_overdue() -> None:
-    """An overdue filter has no life left."""
-    features = _features({"airState.filterMngStates.useTime": 5000})[1]
-    assert features["filter_main_life"] == 0
+@pytest.mark.parametrize(
+    ("remaining", "life", "used"), [(4320, 100, 0), (1080, 25, 3240), (0, 0, 4320)]
+)
+def test_filter_life(remaining, life, used) -> None:
+    """The device reports the remaining hours, a filter reset sets the maximum."""
+    features = _features({"airState.filterMngStates.useTime": remaining})[1]
+    assert features["filter_main_life"] == life
+    assert features["filter_main_use"] == used
 
 
 def test_model_without_new_values() -> None:

@@ -368,7 +368,10 @@ class WaterHeaterStatus(DeviceStatus):
     @property
     def filter_life(self):
         """Return remaining life, used time and max time of the air filter."""
-        status = self._get_filter_life(STATE_FILTER_USE, STATE_FILTER_MAX)
+        # Despite its name, useTime counts down: it is the remaining time
+        status = self._get_filter_life(
+            STATE_FILTER_USE, STATE_FILTER_MAX, use_time_inverted=True
+        )
         if status is None:
             return None
         for feature, value in zip(FILTER_FEATURES, status):
