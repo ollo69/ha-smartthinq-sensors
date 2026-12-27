@@ -347,6 +347,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry, [p for p in SMARTTHINQ_PLATFORMS if p is not Platform.NUMBER]
     )
 
+    # Setup succeeded, so the next credential error must be able to reload again.
+    hass.data[DOMAIN].pop(SIGNAL_RELOAD_ENTRY, None)
+
     start_devices_discovery(hass, entry, client)
 
     return True
