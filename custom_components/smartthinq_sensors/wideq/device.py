@@ -430,6 +430,15 @@ class Device:
         self._unknown_states = []
 
     @property
+    def is_offline(self) -> bool:
+        """Return True if the device is known to be offline.
+
+        Only for devices that stay connected while they are turned off. Washers
+        for example are offline whenever they are off.
+        """
+        return False
+
+    @property
     def client(self) -> ClientAsync:
         """Return client instance associated to this device."""
         return self._client

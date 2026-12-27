@@ -301,6 +301,12 @@ class AirConditionerDevice(Device):
         self._filter_status_supported = True
 
         self._unit_conv = TempUnitConversion()
+        self._is_offline = False
+
+    @property
+    def is_offline(self) -> bool:
+        """Return True if ThinQ reports that the device lost its connection."""
+        return self._is_offline
 
     def _f2c(self, value):
         """Convert Fahrenheit to Celsius temperatures for this device if required."""
@@ -944,6 +950,8 @@ class AirConditionerDevice(Device):
                 res[STATE_POWER_V1] = self._current_power
 
         self._status = AirConditionerStatus(self, res)
+        # a missing value is not a report that the device is offline
+        self._is_offline = not self._should_poll and res.get("online") is False
         # adjust temperature step
         if self._temperature_step == TEMP_STEP_WHOLE:
             self._adjust_temperature_step(self._status.target_temp)

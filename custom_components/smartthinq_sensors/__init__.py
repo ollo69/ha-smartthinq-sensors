@@ -419,7 +419,8 @@ class LGEDevice:
     @property
     def available(self) -> bool:
         """Return True if device is available."""
-        return self._available
+        # an offline device keeps its last values in the cloud
+        return self._available and not self._device.is_offline
 
     @property
     def assumed_state(self) -> bool:
