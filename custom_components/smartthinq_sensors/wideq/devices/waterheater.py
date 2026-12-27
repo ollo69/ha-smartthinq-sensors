@@ -358,9 +358,15 @@ class WaterHeaterStatus(DeviceStatus):
         name = self._device.model_info.enum_name(SUPPORT_NOTIFICATION, str(code))
         if name is None:
             return None
+        value = NOTIFICATIONS.get(name)
+        if value == "clean_filter":
+            # The cloud keeps this code after a filter reset on the device,
+            # so it only counts when no filter time is left
+            if self.to_int_or_none(self.lookup_range(STATE_FILTER_USE)):
+                value = "none"
         return self._update_feature(
             WaterHeaterFeatures.NOTIFICATION,
-            NOTIFICATIONS.get(name),
+            value,
             False,
             allow_none=True,
         )

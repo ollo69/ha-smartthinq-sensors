@@ -98,6 +98,25 @@ def test_filter_life(remaining, life, used) -> None:
     assert features["filter_main_use"] == used
 
 
+@pytest.mark.parametrize(
+    ("code", "remaining", "expected"),
+    [
+        (9, 0, "clean_filter"),
+        (9, 4319, "none"),
+        (9, None, "clean_filter"),
+        (15, 4319, "water_leak"),
+    ],
+)
+def test_notification_after_filter_reset(code, remaining, expected) -> None:
+    """A filter message that the cloud keeps after a reset is not shown."""
+    key = "airState.filterMngStates.useTime"
+    if remaining is None:
+        features = _features({NOTIFICATION: code}, remove=[key])[1]
+    else:
+        features = _features({NOTIFICATION: code, key: remaining})[1]
+    assert features["notification"] == expected
+
+
 def test_model_without_new_values() -> None:
     """Devices that do not report the new values get no new sensors."""
     new = [k for k in DATA["status"] if "filterMng" in k]
