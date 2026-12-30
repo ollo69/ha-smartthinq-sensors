@@ -73,6 +73,38 @@
       "scan_interval": {
         "name": "Scan interval"
       }
+    },
+    "sensor": {
+      "water_heater_operating_state": {
+        "name": "Operating state",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "heating_element": "Heating element running",
+          "compressor": "Compressor running",
+          "compressor_and_heating_element": "Compressor and heating element running"
+        }
+      },
+      "water_heater_hot_water_remaining": {
+        "name": "Hot water remaining"
+      },
+      "water_heater_notification": {
+        "name": "Notification",
+        "state": {
+          "none": "None",
+          "clean_filter": "Clean filter",
+          "check_drain": "Check drain",
+          "check_safety_valve": "Check safety valve",
+          "system_error": "System error",
+          "power_save": "Power save",
+          "water_leak": "Water leak",
+          "temperature_sensor_error": "Temperature sensor error",
+          "low_water": "Low water"
+        }
+      },
+      "water_heater_filter_life": {
+        "name": "Filter remaining life"
+      }
     }
   }
 }

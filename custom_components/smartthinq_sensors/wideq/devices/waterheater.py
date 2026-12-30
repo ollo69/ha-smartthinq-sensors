@@ -25,6 +25,42 @@ STATE_CURRENT_TEMP = ["TempCur", "airState.tempState.hotWaterCurrent"]
 STATE_TARGET_TEMP = ["TempCfg", "airState.tempState.hotWaterTarget"]
 STATE_POWER = [STATE_POWER_V1, "airState.energy.onCurrent"]
 
+# Only reported by ThinQ2 devices
+STATE_OPERATING_STATE = "airState.commonFunc.productStatus"
+STATE_HOT_WATER_REMAIN = "airState.waterTank.remain"
+STATE_NOTIFICATION = "airState.notification"
+STATE_FILTER_USE = "airState.filterMngStates.useTime"
+STATE_FILTER_MAX = "airState.filterMngStates.maxTime"
+
+# The notification codes are described by this key of the model info
+SUPPORT_NOTIFICATION = "support.airState.notification.detailList"
+
+FILTER_FEATURES = (
+    WaterHeaterFeatures.FILTER_MAIN_LIFE,
+    WaterHeaterFeatures.FILTER_MAIN_USE,
+    WaterHeaterFeatures.FILTER_MAIN_MAX,
+)
+
+OPERATING_STATES = {
+    "@NON": "off",
+    "@RUNNING": "standby",
+    "@ELEMENT_RUNNING": "heating_element",
+    "@COMP_RUNNING": "compressor",
+    "@ELEMENT_COMP_RUNNING": "compressor_and_heating_element",
+}
+
+NOTIFICATIONS = {
+    "@NON": "none",
+    "@WH_FILTER_CLEAN": "clean_filter",
+    "@WH_DRAIN_CHECK": "check_drain",
+    "@WH_TNP_CHECK": "check_safety_valve",
+    "@WH_SYS_ERR": "system_error",
+    "@WH_TRANS_POWER_SAVE": "power_save",
+    "@WH_WATER_LEAK": "water_leak",
+    "@WH_TEMP_SENSOR_ERR": "temperature_sensor_error",
+    "@WH_WATER_NOT_ENOUGH": "low_water",
+}
+
 CMD_STATE_OP_MODE = [CTRL_BASIC, "Set", STATE_OPERATION_MODE]
 CMD_STATE_TARGET_TEMP = [CTRL_BASIC, "Set", STATE_TARGET_TEMP]
 
@@ -293,8 +329,67 @@ class WaterHeaterStatus(DeviceStatus):
             value = 5
         return self._update_feature(WaterHeaterFeatures.ENERGY_CURRENT, value, False)
 
+    @property
+    def operating_state(self):
+        """Return what is currently heating the water."""
+        if (value := self.lookup_enum(STATE_OPERATING_STATE, True)) is None:
+            return None
+        return self._update_feature(
+            WaterHeaterFeatures.OPERATING_STATE,
+            OPERATING_STATES.get(value),
+            False,
+            allow_none=True,
+        )
+
+    @property
+    def hot_water_remaining(self):
+        """Return the remaining hot water in percent."""
+        value = self.to_int_or_none(self.lookup_range(STATE_HOT_WATER_REMAIN))
+        if value is None:
+            return None
+        return self._update_feature(WaterHeaterFeatures.HOT_WATER_REMAIN, value, False)
+
+    @property
+    def notification(self):
+        """Return the active notification."""
+        code = self.to_int_or_none(self.lookup_range(STATE_NOTIFICATION))
+        if code is None:
+            return None
+        name = self._device.model_info.enum_name(SUPPORT_NOTIFICATION, str(code))
+        if name is None:
+            return None
+        value = NOTIFICATIONS.get(name)
+        if value == "clean_filter":
+            # The cloud keeps this code after a filter reset on the device,
+            # so it only counts when no filter time is left
+            if self.to_int_or_none(self.lookup_range(STATE_FILTER_USE)):
+                value = "none"
+        return self._update_feature(
+            WaterHeaterFeatures.NOTIFICATION,
+            value,
+            False,
+            allow_none=True,
+        )
+
+    @property
+    def filter_life(self):
+        """Return remaining life, used time and max time of the air filter."""
+        # Despite its name, useTime counts down: it is the remaining time
+        status = self._get_filter_life(
+            STATE_FILTER_USE, STATE_FILTER_MAX, use_time_inverted=True
+        )
+        if status is None:
+            return None
+        for feature, value in zip(FILTER_FEATURES, status):
+            self._update_feature(feature, value, False)
+        return status
+
     def _update_features(self):
         _ = [
             self.current_temp,
             self.energy_current,
+            self.operating_state,
+            self.hot_water_remaining,
+            self.notification,
+            self.filter_life,
         ]
