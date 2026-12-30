@@ -1,7 +1,8 @@
 """Test the additional sensors of air to water heat pumps."""
 
+import asyncio
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -83,32 +84,49 @@ def test_other_devices(is_awhp, is_v2):
     assert not _features(SNAPSHOT, is_awhp=is_awhp, is_v2=is_v2)
 
 
+def _update_heat(snapshot, *, is_awhp=True, **query):
+    """Run the heat output query on a snapshot."""
+    device = SimpleNamespace(
+        is_air_to_water=is_awhp,
+        model_info=SimpleNamespace(is_info_v2=True),
+        feature_title=MagicMock(),
+        _get_config_v2=AsyncMock(**query),
+    )
+    data = dict(snapshot)
+    asyncio.run(ac.AirConditionerDevice._update_heat_output(device, data))
+    return data, device
+
+
+@pytest.mark.parametrize("live", [3300.0, 0])
+def test_live_heat_output(live):
+    """The live heat output replaces the value of the snapshot."""
+    data, device = _update_heat(SNAPSHOT, return_value={HEAT: live, "other": 1})
+    assert data == {**SNAPSHOT, HEAT: live}
+    device._get_config_v2.assert_awaited_once_with(
+        "energyStateCtrl", "Get", key="airState.energy.totalCurrent", value="null"
+    )
+
+
 @pytest.mark.parametrize(
-    ("readings", "expected"),
+    "query",
     [
-        # (seconds, heat, power): stuck while electrical power changes
-        ([(0, 5794, 600), (120, 5794, 2500), (300, 5794, 1900)], [True, True, False]),
-        # recovers with the first new value
-        ([(0, 5794, 600), (300, 5794, 2500), (330, 6100, 2500)], [True, False, True]),
-        # same value with steady electrical power
-        ([(0, 5794, 1500), (300, 5794, 1550)], [True, True]),
-        # unchanged for a short time only
-        ([(0, 5794, 600), (200, 5794, 2500)], [True, True]),
-        # compressor off
-        ([(0, 0, 90), (300, 0, 400)], [True, True]),
+        {"return_value": None},
+        {"return_value": {}},
+        {"return_value": {HEAT: None}},
+        {"side_effect": TimeoutError},
     ],
 )
-def test_stuck_heat_output(readings, expected):
-    """A heat output that does not follow the electrical power is dropped."""
-    device = SimpleNamespace(
-        is_air_to_water=True,
-        model_info=SimpleNamespace(is_info_v2=True),
-        _heat_watch=None,
-    )
-    result = []
-    for now, heat, power in readings:
-        data = {HEAT: float(heat), POWER: float(power)}
-        with patch.object(ac, "monotonic", return_value=now):
-            ac.AirConditionerDevice._drop_stuck_heat_output(device, data)
-        result.append(HEAT in data)
-    assert result == expected
+def test_no_live_heat_output(query):
+    """Without a live value the old one is removed, but the sensor is created."""
+    data, device = _update_heat(SNAPSHOT, **query)
+    assert data == {k: v for k, v in SNAPSHOT.items() if k != HEAT}
+    device.feature_title.assert_called_once_with(Feat.HEAT_OUTPUT, status=0)
+
+
+def test_heat_output_not_queried():
+    """Other devices and units without heat output cause no extra request."""
+    no_heat = {k: v for k, v in SNAPSHOT.items() if k != HEAT}
+    for snapshot, is_awhp in ((SNAPSHOT, False), (no_heat, True)):
+        data, device = _update_heat(snapshot, is_awhp=is_awhp)
+        assert data == snapshot
+        device._get_config_v2.assert_not_awaited()

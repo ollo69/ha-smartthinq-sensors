@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from enum import Enum
 import logging
-from time import monotonic
 
 from ..backports.functools import cached_property
 from ..const import AirConditionerFeatures, TemperatureUnit
@@ -48,6 +47,7 @@ CTRL_BASIC = ["Control", "basicCtrl"]
 CTRL_WIND_DIRECTION = ["Control", "wDirCtrl"]
 CTRL_MISC = ["Control", "miscCtrl"]
 
+CTRL_ENERGY_V2 = "energyStateCtrl"
 CTRL_FILTER_V2 = "filterMngStateCtrl"
 # CTRL_SETTING = "settingInfo"
 # CTRL_WIND_MODE = "wModeCtrl"
@@ -115,6 +115,7 @@ STATE_WATER_OUT_TEMP = ["WaterTempCur", "airState.tempState.outWaterCurrent"]
 STATE_WATER_MIN_TEMP = ["WaterTempCoolMin", "airState.tempState.waterTempCoolMin"]
 STATE_WATER_MAX_TEMP = ["WaterTempHeatMax", "airState.tempState.waterTempHeatMax"]
 STATE_HEAT_OUTPUT = ["HeatOutput", "airState.calorie.onCurrent"]
+STATE_ENERGY_TOTAL_V2 = "airState.energy.totalCurrent"
 STATE_WATER_CONTROL = ["AwhpWaterControl", "airState.miscFuncState.awhpWaterControl"]
 STATE_DIAGNOSIS_CODE = ["DiagCode", "airState.diagCode"]
 STATE_ECO_HOT_WATER = ["EcoHotWater", "airState.miscFuncState.ecoHotWater"]
@@ -139,12 +140,6 @@ WATER_CONTROL_TEXT = {
     "@HEAT_INLET": "heat_inlet",
     "@ALL_INLET": "inlet",
 }
-
-# The reported heat output can get stuck while electrical power keeps changing.
-# It is ignored if unchanged for this time (seconds) while the electrical power
-# moved by at least this span (watt).
-STUCK_HEAT_SECONDS = 240
-STUCK_HEAT_POWER_SPAN = 100
 
 CMD_ENABLE_EVENT_V2 = ["allEventEnable", "Set", "airState.mon.timeout"]
 
@@ -318,8 +313,6 @@ class AirConditionerDevice(Device):
 
         self._current_power = None
         self._current_power_supported = True
-
-        self._heat_watch = None
 
         self._filter_status = None
         self._filter_status_supported = True
@@ -930,27 +923,29 @@ class AirConditionerDevice(Device):
         keys = self._get_cmd_keys(CMD_ENABLE_EVENT_V2)
         await self.set(keys[0], keys[1], key=keys[2], value="70", ctrl_path="control")
 
-    def _drop_stuck_heat_output(self, res: dict) -> None:
-        """Remove the heat output from the snapshot when it is stuck."""
+    async def _update_heat_output(self, res: dict) -> None:
+        """Replace the heat output of the snapshot with the live value.
+
+        The snapshot can contain an old heat output that is not updated anymore.
+        The ThinQ app reads the live value with this query. Without a live value
+        the heat output is removed, because the old one cannot be trusted.
+        """
         if not (self.is_air_to_water and self.model_info.is_info_v2):
             return
         heat_key = STATE_HEAT_OUTPUT[1]
-        heat = AirConditionerStatus.to_int_or_none(res.get(heat_key))
-        power = AirConditionerStatus.to_int_or_none(res.get(STATE_POWER[1]))
-        if heat is None or power is None:
+        if res.pop(heat_key, None) is None:
             return
-        now = monotonic()
-        if self._heat_watch is None or self._heat_watch[0] != heat:
-            self._heat_watch = (heat, now, power, power)
+        # make the sensor available even if the first query fails
+        self.feature_title(AirConditionerFeatures.HEAT_OUTPUT, status=0)
+        try:
+            data = await self._get_config_v2(
+                CTRL_ENERGY_V2, "Get", key=STATE_ENERGY_TOTAL_V2, value="null"
+            )
+        except Exception as exc:  # pylint: disable=broad-except
+            _LOGGER.debug("Error reading heat output: %s", exc)
             return
-        _, since, low, high = self._heat_watch
-        low, high = min(low, power), max(high, power)
-        self._heat_watch = (heat, since, low, high)
-        # 0 is the normal value while the compressor is not running
-        if heat == 0 or now - since < STUCK_HEAT_SECONDS:
-            return
-        if high - low >= STUCK_HEAT_POWER_SPAN:
-            res.pop(heat_key)
+        if isinstance(data, dict) and data.get(heat_key) is not None:
+            res[heat_key] = data[heat_key]
 
     async def _get_device_info(self):
         """
@@ -984,7 +979,7 @@ class AirConditionerDevice(Device):
         if not res:
             return None
 
-        self._drop_stuck_heat_output(res)
+        await self._update_heat_output(res)
 
         # update power for ACv1
         if self._should_poll and not self.is_air_to_water:
