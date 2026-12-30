@@ -37,7 +37,12 @@ from .device_helpers import (
     get_entity_name,
     get_wrapper_device,
 )
-from .wideq import DehumidifierFeatures, DeviceType, WashDeviceFeatures
+from .wideq import (
+    AirConditionerFeatures,
+    DehumidifierFeatures,
+    DeviceType,
+    WashDeviceFeatures,
+)
 
 # range sensor attributes
 ATTR_COOKTOP_STATE = "cooktop_state"
@@ -199,8 +204,21 @@ DEHUMIDIFIER_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
         name="Water Tank Full",
     ),
 )
+AC_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
+    ThinQBinarySensorEntityDescription(
+        key=AirConditionerFeatures.ECO_HOT_WATER,
+        name="Eco hot water",
+        icon="mdi:leaf",
+    ),
+    ThinQBinarySensorEntityDescription(
+        key=AirConditionerFeatures.QUICK_HOT_WATER,
+        name="Quick hot water",
+        icon="mdi:water-boiler",
+    ),
+)
 
 BINARY_SENSOR_ENTITIES = {
+    DeviceType.AC: AC_BINARY_SENSORS,
     DeviceType.DEHUMIDIFIER: DEHUMIDIFIER_BINARY_SENSORS,
     DeviceType.RANGE: RANGE_BINARY_SENSORS,
     DeviceType.REFRIGERATOR: REFRIGERATOR_BINARY_SENSORS,

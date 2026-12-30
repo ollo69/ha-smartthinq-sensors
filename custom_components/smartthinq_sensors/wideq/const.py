@@ -31,7 +31,12 @@ class StateOptions(StrEnum):
 class AirConditionerFeatures(StrEnum):
     """Features for LG Air Conditioner devices."""
 
+    AWHP_OPERATION_MODE = "awhp_operation_mode"
+    DIAGNOSIS_CODE = "diagnosis_code"
+    ECO_HOT_WATER = "eco_hot_water"
     ENERGY_CURRENT = "energy_current"
+    FIRST_CIRCUIT_TARGET = "first_circuit_target"
+    HEAT_OUTPUT = "heat_output"
     HOT_WATER_TEMP = "hot_water_temperature"
     HUMIDITY = "humidity"
     FILTER_MAIN_LIFE = "filter_main_life"
@@ -44,10 +49,14 @@ class AirConditionerFeatures(StrEnum):
     PM1 = "pm1"
     PM10 = "pm10"
     PM25 = "pm25"
+    QUICK_HOT_WATER = "quick_hot_water"
     RESERVATION_SLEEP_TIME = "reservation_sleep_time"
     ROOM_TEMP = "room_temperature"
     WATER_IN_TEMP = "water_in_temperature"
     WATER_OUT_TEMP = "water_out_temperature"
+    SECOND_CIRCUIT_OUT_TEMP = "second_circuit_out_temperature"
+    SECOND_CIRCUIT_TARGET = "second_circuit_target"
+    WATER_CONTROL = "water_control"
 
 
 class AirPurifierFeatures(StrEnum):
