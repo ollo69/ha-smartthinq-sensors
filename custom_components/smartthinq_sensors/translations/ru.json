@@ -1,0 +1,390 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Допускается только одна конфигурация SmartThinQ LGE Sensors.",
+      "no_smartthinq_devices": "Устройства SmartThinQ не найдены. Настройка прервана.",
+      "unsupported_version": "Для этой интеграции требуется Home Assistant версии не ниже {req_ver}, у вас установлена версия {run_ver}.",
+      "reauth_successful": "Настройка успешно завершена.",
+      "reconfigured": "Настройка успешно завершена."
+    },
+    "error": {
+      "error_connect": "Не удалось подключиться к SmartThinQ. Повторите попытку и убедитесь, что приложение ThinQ доступно на телефоне.",
+      "error_url": "Не удалось получить URL входа от ThinQ.",
+      "invalid_region": "Неверный формат региона.",
+      "invalid_language": "Неверный формат языка.",
+      "invalid_url": "Неверный URL перенаправления. Убедитесь, что приложение ThinQ доступно на телефоне.",
+      "invalid_credentials": "Неверные учётные данные SmartThinQ. Проверьте в приложении LG на телефоне, не нужно ли принять условия обслуживания. Аккаунты соцсетей не поддерживаются и в большинстве случаев не работают с этой интеграцией.",
+      "invalid_config": "Обнаружена неверная конфигурация, выполните перенастройку.",
+      "no_user_info": "Необходимо указать имя пользователя и пароль.",
+      "unknown": "Неизвестная ошибка."
+    },
+    "step": {
+      "user": {
+        "data": {
+          "username": "Имя пользователя аккаунта LG",
+          "password": "Пароль",
+          "region": "Код страны",
+          "language": "Код языка",
+          "use_redirect": "Использовать метод аутентификации через перенаправление по URL",
+          "use_ha_session": "Использовать HTTP-соединение Home Assistant (может вызывать ошибки SSL)",
+          "use_tls_v1": "Принудительно использовать протокол TLSv1 (иногда требуется)",
+          "exclude_dh": "Не использовать DH-шифры (при ошибке «dh key too small»)"
+        },
+        "description": "Введите учётные данные вашего аккаунта SmartThinQ."
+      },
+      "url": {
+        "data": {
+          "login_url": "URL входа SmartThinQ",
+          "callback_url": "URL перенаправления"
+        },
+        "description": "Откройте URL из первого поля, войдите в SmartThinQ со своими учётными данными, затем вставьте URL, на который браузер перенаправил после входа, во второе поле. Отзывом о настройке можно поделиться [здесь]({pat_url}).",
+        "title": "SmartThinQ LGE Sensors — аутентификация"
+      },
+      "token": {
+        "data": {
+          "token": "Токен обновления"
+        },
+        "description": "Сохраните сгенерированный токен для дальнейшего использования и нажмите «Подтвердить», чтобы завершить настройку.",
+        "title": "SmartThinQ LGE Sensors — новый токен обновления"
+      },
+      "reauth_confirm": {
+        "data": {
+          "reauth_cred": "Отметьте, если нужно ввести новые учётные данные ThinQ"
+        },
+        "title": "SmartThinQ LGE Sensors — повторная аутентификация",
+        "description": "Неверные учётные данные ThinQ, настройка интеграции прервана. Проверьте в приложении LG на телефоне, не нужно ли принять новые условия обслуживания, затем нажмите «ОК», чтобы перезагрузить интеграцию."
+      }
+    },
+    "title": "SmartThinQ LGE Sensors"
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки SmartThinQ",
+        "description": "Как часто интеграция опрашивает облако LG (в секундах). По умолчанию 300 (5 мин). Слишком малые значения могут привести к блокировке аккаунта LG на 24 часа. Увеличьте, если устройств много или появляются блокировки.",
+        "data": {
+          "scan_interval": "Интервал опроса (с)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "scan_interval": {
+        "name": "Интервал опроса"
+      }
+    },
+    "sensor": {
+      "current_course": {
+        "name": "Текущая программа"
+      },
+      "run_state": {
+        "name": "Состояние выполнения"
+      },
+      "process_state": {
+        "name": "Этап выполнения"
+      },
+      "spin_speed": {
+        "name": "Скорость отжима"
+      },
+      "water_temp": {
+        "name": "Температура воды"
+      },
+      "rinse_mode": {
+        "name": "Режим полоскания"
+      },
+      "temp_control": {
+        "name": "Контроль температуры"
+      },
+      "dry_level": {
+        "name": "Уровень сушки"
+      },
+      "error_message": {
+        "name": "Сообщение об ошибке"
+      },
+      "pre_state": {
+        "name": "Предыдущее состояние"
+      },
+      "tub_clean_counter": {
+        "name": "Счётчик очистки барабана"
+      },
+      "half_load": {
+        "name": "Половина загрузки"
+      },
+      "initial_time": {
+        "name": "Начальное время"
+      },
+      "remaining_time": {
+        "name": "Оставшееся время"
+      },
+      "countdown_time": {
+        "name": "Обратный отсчёт"
+      },
+      "fridge_temp": {
+        "name": "Температура холодильника"
+      },
+      "freezer_temp": {
+        "name": "Температура морозильника"
+      },
+      "fresh_air_filter_remaining": {
+        "name": "Остаток фильтра свежего воздуха"
+      },
+      "water_filter_remaining": {
+        "name": "Остаток водяного фильтра"
+      },
+      "room_temperature": {
+        "name": "Температура в помещении"
+      },
+      "hot_water_temperature": {
+        "name": "Температура горячей воды"
+      },
+      "in_water_temperature": {
+        "name": "Температура воды на входе"
+      },
+      "out_water_temperature": {
+        "name": "Температура воды на выходе"
+      },
+      "energy_current": {
+        "name": "Текущая мощность"
+      },
+      "humidity": {
+        "name": "Влажность"
+      },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "pm2_5": {
+        "name": "PM2.5"
+      },
+      "filter_remaining_life": {
+        "name": "Остаток ресурса фильтра"
+      },
+      "sleep_time": {
+        "name": "Время сна"
+      },
+      "cooktop_left_front_state": {
+        "name": "Состояние левой передней конфорки"
+      },
+      "cooktop_left_rear_state": {
+        "name": "Состояние левой задней конфорки"
+      },
+      "cooktop_center_state": {
+        "name": "Состояние центральной конфорки"
+      },
+      "cooktop_right_front_state": {
+        "name": "Состояние правой передней конфорки"
+      },
+      "cooktop_right_rear_state": {
+        "name": "Состояние правой задней конфорки"
+      },
+      "oven_lower_state": {
+        "name": "Состояние нижней духовки"
+      },
+      "oven_lower_mode": {
+        "name": "Режим нижней духовки"
+      },
+      "oven_upper_state": {
+        "name": "Состояние верхней духовки"
+      },
+      "oven_upper_mode": {
+        "name": "Режим верхней духовки"
+      },
+      "oven_lower_target_temperature": {
+        "name": "Целевая температура нижней духовки"
+      },
+      "oven_lower_current_temperature": {
+        "name": "Текущая температура нижней духовки"
+      },
+      "oven_upper_target_temperature": {
+        "name": "Целевая температура верхней духовки"
+      },
+      "oven_upper_current_temperature": {
+        "name": "Текущая температура верхней духовки"
+      },
+      "current_humidity": {
+        "name": "Текущая влажность"
+      },
+      "filter_remaining_life_main": {
+        "name": "Остаток ресурса фильтра (основной)"
+      },
+      "filter_remaining_life_bottom": {
+        "name": "Остаток ресурса фильтра (нижний)"
+      },
+      "filter_remaining_life_dust": {
+        "name": "Остаток ресурса фильтра (пылевой)"
+      },
+      "filter_remaining_life_middle": {
+        "name": "Остаток ресурса фильтра (средний)"
+      },
+      "filter_remaining_life_top": {
+        "name": "Остаток ресурса фильтра (верхний)"
+      },
+      "target_humidity": {
+        "name": "Целевая влажность"
+      },
+      "oven_state": {
+        "name": "Состояние духовки"
+      },
+      "oven_mode": {
+        "name": "Режим духовки"
+      },
+      "ssid": {
+        "name": "SSID"
+      }
+    },
+    "binary_sensor": {
+      "run_completed": {
+        "name": "Программа завершена"
+      },
+      "error_state": {
+        "name": "Ошибка"
+      },
+      "standby": {
+        "name": "Режим ожидания"
+      },
+      "child_lock": {
+        "name": "Защита от детей"
+      },
+      "door_lock": {
+        "name": "Блокировка двери"
+      },
+      "door_open": {
+        "name": "Дверь открыта"
+      },
+      "auto_door": {
+        "name": "Автоматическая дверь"
+      },
+      "remote_start": {
+        "name": "Удалённый запуск"
+      },
+      "dual_zone": {
+        "name": "Двойная зона"
+      },
+      "rinse_refill": {
+        "name": "Добавить ополаскиватель"
+      },
+      "salt_refill": {
+        "name": "Добавить соль"
+      },
+      "high_temp": {
+        "name": "Высокая температура"
+      },
+      "extra_dry": {
+        "name": "Дополнительная сушка"
+      },
+      "night_dry": {
+        "name": "Ночная сушка"
+      },
+      "pre_steam": {
+        "name": "Предварительная обработка паром"
+      },
+      "steam": {
+        "name": "Пар"
+      },
+      "detergent": {
+        "name": "Моющее средство"
+      },
+      "detergent_low": {
+        "name": "Моющее средство на исходе"
+      },
+      "softener": {
+        "name": "Кондиционер"
+      },
+      "softener_low": {
+        "name": "Кондиционер на исходе"
+      },
+      "cooktop_state": {
+        "name": "Состояние варочной панели"
+      },
+      "oven_state": {
+        "name": "Состояние духовки"
+      },
+      "water_tank_full": {
+        "name": "Бак для воды полон"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Питание"
+      },
+      "eco_friendly": {
+        "name": "Эко-режим"
+      },
+      "express_fridge": {
+        "name": "Быстрое охлаждение холодильника"
+      },
+      "express_mode": {
+        "name": "Быстрый режим"
+      },
+      "ice_plus": {
+        "name": "Ускоренное приготовление льда"
+      },
+      "ionizer": {
+        "name": "Ионизатор"
+      },
+      "jet_mode": {
+        "name": "Турбо-режим"
+      },
+      "display_light": {
+        "name": "Подсветка дисплея"
+      },
+      "silent_mode": {
+        "name": "Тихий режим"
+      },
+      "sound": {
+        "name": "Звук"
+      },
+      "clock_display": {
+        "name": "Часы на дисплее"
+      },
+      "duct_zone": {
+        "name": "Зона {zone}"
+      }
+    },
+    "select": {
+      "course_selection": {
+        "name": "Выбор программы"
+      },
+      "display_scroll_speed": {
+        "name": "Скорость прокрутки дисплея"
+      },
+      "weight_unit": {
+        "name": "Единица веса"
+      }
+    },
+    "button": {
+      "remote_start": {
+        "name": "Удалённый запуск"
+      },
+      "pause": {
+        "name": "Пауза"
+      }
+    },
+    "climate": {
+      "fridge": {
+        "name": "Холодильник"
+      },
+      "freezer": {
+        "name": "Морозильник"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Свет"
+      }
+    },
+    "fan": {
+      "fan": {
+        "name": "Вентилятор"
+      }
+    },
+    "water_heater": {
+      "water_heater": {
+        "name": "Водонагреватель"
+      }
+    }
+  }
+}

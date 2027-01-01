@@ -43,6 +43,7 @@ WASH_DEV_SELECT: tuple[ThinQSelectEntityDescription, ...] = (
     ThinQSelectEntityDescription(
         key="course_selection",
         name="Course selection",
+        translation_key="course_selection",
         icon="mdi:tune-vertical-variant",
         options_fn=lambda x: x.device.course_list,
         select_option_fn=lambda x, option: x.device.select_start_course(option),
@@ -54,6 +55,7 @@ MICROWAVE_SELECT: tuple[ThinQSelectEntityDescription, ...] = (
     ThinQSelectEntityDescription(
         key=MicroWaveFeatures.DISPLAY_SCROLL_SPEED,
         name="Display scroll speed",
+        translation_key="display_scroll_speed",
         icon="mdi:format-pilcrow-arrow-right",
         entity_category=EntityCategory.CONFIG,
         options_fn=lambda x: x.device.display_scroll_speeds,
@@ -62,6 +64,7 @@ MICROWAVE_SELECT: tuple[ThinQSelectEntityDescription, ...] = (
     ThinQSelectEntityDescription(
         key=MicroWaveFeatures.WEIGHT_UNIT,
         name="Weight unit",
+        translation_key="weight_unit",
         icon="mdi:weight",
         entity_category=EntityCategory.CONFIG,
         options_fn=lambda x: x.device.defrost_weight_units,

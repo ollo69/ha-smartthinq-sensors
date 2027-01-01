@@ -106,6 +106,7 @@ HOOD_DEVICE: tuple[ThinQFanEntityDescription, ...] = (
     ThinQFanEntityDescription(
         key=HoodFeatures.VENT_SPEED,
         name="Fan",
+        translation_key="fan",
         wrapper_description=HOOD_WRAPPER,
     ),
 )
@@ -113,6 +114,7 @@ MICROWAVE_DEVICE: tuple[ThinQFanEntityDescription, ...] = (
     ThinQFanEntityDescription(
         key=MicroWaveFeatures.VENT_SPEED,
         name="Fan",
+        translation_key="fan",
         wrapper_description=MICROWAVE_WRAPPER,
     ),
 )

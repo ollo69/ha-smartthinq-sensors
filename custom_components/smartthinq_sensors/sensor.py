@@ -100,70 +100,83 @@ WASH_DEV_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_CURRENT_COURSE,
         name="Current course",
+        translation_key="current_course",
         icon="mdi:pin-outline",
         value_fn=lambda x: x.current_course,
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.RUN_STATE,
         name="Run state",
+        translation_key="run_state",
         icon=DEFAULT_ICON,
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.PROCESS_STATE,
         name="Process state",
+        translation_key="process_state",
         icon=DEFAULT_ICON,
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.SPINSPEED,
         name="Spin speed",
+        translation_key="spin_speed",
         icon="mdi:rotate-3d",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.WATERTEMP,
         name="Water temp",
+        translation_key="water_temp",
         icon="mdi:thermometer-lines",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.RINSEMODE,
         name="Rinse mode",
+        translation_key="rinse_mode",
         icon="mdi:waves",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.TEMPCONTROL,
         name="Temp control",
+        translation_key="temp_control",
         icon="mdi:thermometer-lines",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.DRYLEVEL,
         name="Dry level",
+        translation_key="dry_level",
         icon="mdi:tumble-dryer",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.ERROR_MSG,
         name="Error message",
+        translation_key="error_message",
         icon="mdi:alert-circle-outline",
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.PRE_STATE,
         name="Pre state",
+        translation_key="pre_state",
         icon=DEFAULT_ICON,
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.TUBCLEAN_COUNT,
         name="Tub clean counter",
+        translation_key="tub_clean_counter",
         icon=DEFAULT_ICON,
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=WashDeviceFeatures.HALFLOAD,
         name="Half load",
+        translation_key="half_load",
         icon="mdi:circle-half-full",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=ATTR_INITIAL_TIME,
         name="Initial time",
+        translation_key="initial_time",
         icon="mdi:clock-outline",
         value_fn=lambda x: x.initial_time,
         entity_registry_enabled_default=False,
@@ -171,6 +184,7 @@ WASH_DEV_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_REMAIN_TIME,
         name="Remaining time",
+        translation_key="remaining_time",
         icon="mdi:clock-outline",
         value_fn=lambda x: x.remain_time,
         entity_registry_enabled_default=False,
@@ -178,6 +192,7 @@ WASH_DEV_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_RESERVE_TIME,
         name="Countdown time",
+        translation_key="countdown_time",
         icon="mdi:clock-outline",
         value_fn=lambda x: x.reserve_time,
         entity_registry_enabled_default=False,
@@ -192,6 +207,7 @@ REFRIGERATOR_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_FRIDGE_TEMP,
         name="Fridge temp",
+        translation_key="fridge_temp",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -200,6 +216,7 @@ REFRIGERATOR_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_FREEZER_TEMP,
         name="Freezer temp",
+        translation_key="freezer_temp",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -208,6 +225,7 @@ REFRIGERATOR_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=RefrigeratorFeatures.FRESHAIRFILTER_REMAIN_PERC,
         name="Fresh air filter remaining",
+        translation_key="fresh_air_filter_remaining",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -215,6 +233,7 @@ REFRIGERATOR_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=RefrigeratorFeatures.WATERFILTER_REMAIN_PERC,
         name="Water filter remaining",
+        translation_key="water_filter_remaining",
         icon="mdi:waves",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -224,6 +243,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.ROOM_TEMP,
         name="Room temperature",
+        translation_key="room_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -232,6 +252,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.HOT_WATER_TEMP,
         name="Hot water temperature",
+        translation_key="hot_water_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -240,6 +261,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.WATER_IN_TEMP,
         name="In water temperature",
+        translation_key="in_water_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -247,6 +269,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.WATER_OUT_TEMP,
         name="Out water temperature",
+        translation_key="out_water_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -255,6 +278,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.ENERGY_CURRENT,
         name="Energy current",
+        translation_key="energy_current",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.WATT,
@@ -262,6 +286,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.HUMIDITY,
         name="Humidity",
+        translation_key="humidity",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
@@ -269,6 +294,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.PM1,
         name="PM1",
+        translation_key="pm1",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM1,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -276,6 +302,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.PM10,
         name="PM10",
+        translation_key="pm10",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM10,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -283,6 +310,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.PM25,
         name="PM2.5",
+        translation_key="pm2_5",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM25,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -290,6 +318,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.FILTER_MAIN_LIFE,
         name="Filter Remaining Life",
+        translation_key="filter_remaining_life",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -301,6 +330,7 @@ AC_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirConditionerFeatures.RESERVATION_SLEEP_TIME,
         name="Sleep time",
+        translation_key="sleep_time",
         icon="mdi:weather-night",
         state_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
@@ -315,56 +345,66 @@ RANGE_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=RangeFeatures.COOKTOP_LEFT_FRONT_STATE,
         name="Cooktop left front state",
+        translation_key="cooktop_left_front_state",
         icon="mdi:arrow-left-bold-box-outline",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.COOKTOP_LEFT_REAR_STATE,
         name="Cooktop left rear state",
+        translation_key="cooktop_left_rear_state",
         icon="mdi:arrow-left-bold-box",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.COOKTOP_CENTER_STATE,
         name="Cooktop center state",
+        translation_key="cooktop_center_state",
         icon="mdi:minus-box-outline",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.COOKTOP_RIGHT_FRONT_STATE,
         name="Cooktop right front state",
+        translation_key="cooktop_right_front_state",
         icon="mdi:arrow-right-bold-box-outline",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.COOKTOP_RIGHT_REAR_STATE,
         name="Cooktop right rear state",
+        translation_key="cooktop_right_rear_state",
         icon="mdi:arrow-right-bold-box",
         entity_registry_enabled_default=False,
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_LOWER_STATE,
         name="Oven lower state",
+        translation_key="oven_lower_state",
         icon="mdi:inbox-arrow-down",
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_LOWER_MODE,
         name="Oven lower mode",
+        translation_key="oven_lower_mode",
         icon="mdi:inbox-arrow-down",
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_UPPER_STATE,
         name="Oven upper state",
+        translation_key="oven_upper_state",
         icon="mdi:inbox-arrow-up",
     ),
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_UPPER_MODE,
         name="Oven upper mode",
+        translation_key="oven_upper_mode",
         icon="mdi:inbox-arrow-up",
     ),
     ThinQSensorEntityDescription(
         key=ATTR_OVEN_LOWER_TARGET_TEMP,
         name="Oven lower target temperature",
+        translation_key="oven_lower_target_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.oven_temp_unit,
@@ -373,6 +413,7 @@ RANGE_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_LOWER_CURRENT_TEMP,
         name="Oven lower current temperature",
+        translation_key="oven_lower_current_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.oven_temp_unit,
@@ -380,6 +421,7 @@ RANGE_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=ATTR_OVEN_UPPER_TARGET_TEMP,
         name="Oven upper target temperature",
+        translation_key="oven_upper_target_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.oven_temp_unit,
@@ -388,6 +430,7 @@ RANGE_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=RangeFeatures.OVEN_UPPER_CURRENT_TEMP,
         name="Oven upper current temperature",
+        translation_key="oven_upper_current_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.oven_temp_unit,
@@ -397,6 +440,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.HUMIDITY,
         name="Current Humidity",
+        translation_key="current_humidity",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
@@ -404,6 +448,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.PM1,
         name="PM1",
+        translation_key="pm1",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM1,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -411,6 +456,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.PM10,
         name="PM10",
+        translation_key="pm10",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM10,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -418,6 +464,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.PM25,
         name="PM2.5",
+        translation_key="pm2_5",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PM25,
         native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
@@ -425,6 +472,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.FILTER_MAIN_LIFE,
         name="Filter Remaining Life (Main)",
+        translation_key="filter_remaining_life_main",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -436,6 +484,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.FILTER_BOTTOM_LIFE,
         name="Filter Remaining Life (Bottom)",
+        translation_key="filter_remaining_life_bottom",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -447,6 +496,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.FILTER_DUST_LIFE,
         name="Filter Remaining Life (Dust)",
+        translation_key="filter_remaining_life_dust",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -458,6 +508,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.FILTER_MID_LIFE,
         name="Filter Remaining Life (Middle)",
+        translation_key="filter_remaining_life_middle",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -469,6 +520,7 @@ AIR_PURIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=AirPurifierFeatures.FILTER_TOP_LIFE,
         name="Filter Remaining Life (Top)",
+        translation_key="filter_remaining_life_top",
         icon="mdi:air-filter",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -482,6 +534,7 @@ DEHUMIDIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=DehumidifierFeatures.HUMIDITY,
         name="Current Humidity",
+        translation_key="current_humidity",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
@@ -489,6 +542,7 @@ DEHUMIDIFIER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=DehumidifierFeatures.TARGET_HUMIDITY,
         name="Target Humidity",
+        translation_key="target_humidity",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
@@ -499,6 +553,7 @@ WATER_HEATER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=WaterHeaterFeatures.HOT_WATER_TEMP,
         name="Hot water temperature",
+        translation_key="hot_water_temperature",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.TEMPERATURE,
         unit_fn=lambda x: x.temp_unit,
@@ -507,6 +562,7 @@ WATER_HEATER_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=WaterHeaterFeatures.ENERGY_CURRENT,
         name="Energy current",
+        translation_key="energy_current",
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.WATT,
@@ -528,11 +584,13 @@ MICROWAVE_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key=MicroWaveFeatures.OVEN_UPPER_STATE,
         name="Oven state",
+        translation_key="oven_state",
         icon=DEFAULT_ICON,
     ),
     ThinQSensorEntityDescription(
         key=MicroWaveFeatures.OVEN_UPPER_MODE,
         name="Oven mode",
+        translation_key="oven_mode",
         icon="mdi:inbox-full",
     ),
 )
@@ -553,6 +611,7 @@ COMMON_SENSORS: tuple[ThinQSensorEntityDescription, ...] = (
     ThinQSensorEntityDescription(
         key="ssid",
         name="SSID",
+        translation_key="ssid",
         icon="mdi:access-point-network",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda x: x.ssid,

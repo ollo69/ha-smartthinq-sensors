@@ -42,6 +42,7 @@ HOOD_LIGHT: tuple[ThinQLightEntityDescription, ...] = (
     ThinQLightEntityDescription(
         key=HoodFeatures.LIGHT_MODE,
         name="Light",
+        translation_key="light",
         effects_fn=lambda x: x.device.light_modes,
         set_effect_fn=lambda x, option: x.device.set_light_mode(option),
     ),
@@ -50,6 +51,7 @@ MICROWAVE_LIGHT: tuple[ThinQLightEntityDescription, ...] = (
     ThinQLightEntityDescription(
         key=MicroWaveFeatures.LIGHT_MODE,
         name="Light",
+        translation_key="light",
         effects_fn=lambda x: x.device.light_modes,
         set_effect_fn=lambda x, option: x.device.set_light_mode(option),
     ),
