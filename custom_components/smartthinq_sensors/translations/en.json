@@ -73,6 +73,318 @@
       "scan_interval": {
         "name": "Scan interval"
       }
+    },
+    "sensor": {
+      "current_course": {
+        "name": "Current course"
+      },
+      "run_state": {
+        "name": "Run state"
+      },
+      "process_state": {
+        "name": "Process state"
+      },
+      "spin_speed": {
+        "name": "Spin speed"
+      },
+      "water_temp": {
+        "name": "Water temp"
+      },
+      "rinse_mode": {
+        "name": "Rinse mode"
+      },
+      "temp_control": {
+        "name": "Temp control"
+      },
+      "dry_level": {
+        "name": "Dry level"
+      },
+      "error_message": {
+        "name": "Error message"
+      },
+      "pre_state": {
+        "name": "Pre state"
+      },
+      "tub_clean_counter": {
+        "name": "Tub clean counter"
+      },
+      "half_load": {
+        "name": "Half load"
+      },
+      "initial_time": {
+        "name": "Initial time"
+      },
+      "remaining_time": {
+        "name": "Remaining time"
+      },
+      "countdown_time": {
+        "name": "Countdown time"
+      },
+      "fridge_temp": {
+        "name": "Fridge temp"
+      },
+      "freezer_temp": {
+        "name": "Freezer temp"
+      },
+      "fresh_air_filter_remaining": {
+        "name": "Fresh air filter remaining"
+      },
+      "water_filter_remaining": {
+        "name": "Water filter remaining"
+      },
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "hot_water_temperature": {
+        "name": "Hot water temperature"
+      },
+      "in_water_temperature": {
+        "name": "In water temperature"
+      },
+      "out_water_temperature": {
+        "name": "Out water temperature"
+      },
+      "energy_current": {
+        "name": "Energy current"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "pm2_5": {
+        "name": "PM2.5"
+      },
+      "filter_remaining_life": {
+        "name": "Filter Remaining Life"
+      },
+      "sleep_time": {
+        "name": "Sleep time"
+      },
+      "cooktop_left_front_state": {
+        "name": "Cooktop left front state"
+      },
+      "cooktop_left_rear_state": {
+        "name": "Cooktop left rear state"
+      },
+      "cooktop_center_state": {
+        "name": "Cooktop center state"
+      },
+      "cooktop_right_front_state": {
+        "name": "Cooktop right front state"
+      },
+      "cooktop_right_rear_state": {
+        "name": "Cooktop right rear state"
+      },
+      "oven_lower_state": {
+        "name": "Oven lower state"
+      },
+      "oven_lower_mode": {
+        "name": "Oven lower mode"
+      },
+      "oven_upper_state": {
+        "name": "Oven upper state"
+      },
+      "oven_upper_mode": {
+        "name": "Oven upper mode"
+      },
+      "oven_lower_target_temperature": {
+        "name": "Oven lower target temperature"
+      },
+      "oven_lower_current_temperature": {
+        "name": "Oven lower current temperature"
+      },
+      "oven_upper_target_temperature": {
+        "name": "Oven upper target temperature"
+      },
+      "oven_upper_current_temperature": {
+        "name": "Oven upper current temperature"
+      },
+      "current_humidity": {
+        "name": "Current Humidity"
+      },
+      "filter_remaining_life_main": {
+        "name": "Filter Remaining Life (Main)"
+      },
+      "filter_remaining_life_bottom": {
+        "name": "Filter Remaining Life (Bottom)"
+      },
+      "filter_remaining_life_dust": {
+        "name": "Filter Remaining Life (Dust)"
+      },
+      "filter_remaining_life_middle": {
+        "name": "Filter Remaining Life (Middle)"
+      },
+      "filter_remaining_life_top": {
+        "name": "Filter Remaining Life (Top)"
+      },
+      "target_humidity": {
+        "name": "Target Humidity"
+      },
+      "oven_state": {
+        "name": "Oven state"
+      },
+      "oven_mode": {
+        "name": "Oven mode"
+      },
+      "ssid": {
+        "name": "SSID"
+      }
+    },
+    "binary_sensor": {
+      "run_completed": {
+        "name": "Run completed"
+      },
+      "error_state": {
+        "name": "Error state"
+      },
+      "standby": {
+        "name": "Standby"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "door_lock": {
+        "name": "Door lock"
+      },
+      "door_open": {
+        "name": "Door open"
+      },
+      "auto_door": {
+        "name": "Auto door"
+      },
+      "remote_start": {
+        "name": "Remote start"
+      },
+      "dual_zone": {
+        "name": "Dual zone"
+      },
+      "rinse_refill": {
+        "name": "Rinse refill"
+      },
+      "salt_refill": {
+        "name": "Salt refill"
+      },
+      "high_temp": {
+        "name": "High temp"
+      },
+      "extra_dry": {
+        "name": "Extra dry"
+      },
+      "night_dry": {
+        "name": "Night dry"
+      },
+      "pre_steam": {
+        "name": "Pre steam"
+      },
+      "steam": {
+        "name": "Steam"
+      },
+      "detergent": {
+        "name": "Detergent"
+      },
+      "detergent_low": {
+        "name": "Detergent low"
+      },
+      "softener": {
+        "name": "Softener"
+      },
+      "softener_low": {
+        "name": "Softener low"
+      },
+      "cooktop_state": {
+        "name": "Cooktop state"
+      },
+      "oven_state": {
+        "name": "Oven state"
+      },
+      "water_tank_full": {
+        "name": "Water Tank Full"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Power"
+      },
+      "eco_friendly": {
+        "name": "Eco friendly"
+      },
+      "express_fridge": {
+        "name": "Express fridge"
+      },
+      "express_mode": {
+        "name": "Express mode"
+      },
+      "ice_plus": {
+        "name": "Ice plus"
+      },
+      "ionizer": {
+        "name": "Ionizer"
+      },
+      "jet_mode": {
+        "name": "Jet mode"
+      },
+      "display_light": {
+        "name": "Display light"
+      },
+      "silent_mode": {
+        "name": "Silent mode"
+      },
+      "sound": {
+        "name": "Sound"
+      },
+      "clock_display": {
+        "name": "Clock Display"
+      },
+      "duct_zone": {
+        "name": "Zone {zone}"
+      }
+    },
+    "select": {
+      "course_selection": {
+        "name": "Course selection"
+      },
+      "display_scroll_speed": {
+        "name": "Display scroll speed"
+      },
+      "weight_unit": {
+        "name": "Weight unit"
+      }
+    },
+    "button": {
+      "remote_start": {
+        "name": "Remote Start"
+      },
+      "pause": {
+        "name": "Pause"
+      }
+    },
+    "climate": {
+      "fridge": {
+        "name": "Fridge"
+      },
+      "freezer": {
+        "name": "Freezer"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Light"
+      }
+    },
+    "fan": {
+      "fan": {
+        "name": "Fan"
+      }
+    },
+    "water_heater": {
+      "water_heater": {
+        "name": "Water Heater"
+      }
     }
   }
 }

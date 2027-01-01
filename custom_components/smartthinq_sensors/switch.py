@@ -50,6 +50,7 @@ WASH_DEV_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=ATTR_POWER,
         name="Power",
+        translation_key="power",
         value_fn=lambda x: x.is_power_on and not x.device.stand_by,
         turn_off_fn=lambda x: x.device.power_off(),
         turn_on_fn=lambda x: x.device.wake_up(),
@@ -60,6 +61,7 @@ REFRIGERATOR_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=RefrigeratorFeatures.ECOFRIENDLY,
         name="Eco friendly",
+        translation_key="eco_friendly",
         icon="mdi:gauge-empty",
         turn_off_fn=lambda x: x.device.set_eco_friendly(False),
         turn_on_fn=lambda x: x.device.set_eco_friendly(True),
@@ -68,6 +70,7 @@ REFRIGERATOR_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=RefrigeratorFeatures.EXPRESSFRIDGE,
         name="Express fridge",
+        translation_key="express_fridge",
         icon="mdi:coolant-temperature",
         turn_off_fn=lambda x: x.device.set_express_fridge(False),
         turn_on_fn=lambda x: x.device.set_express_fridge(True),
@@ -76,6 +79,7 @@ REFRIGERATOR_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=RefrigeratorFeatures.EXPRESSMODE,
         name="Express mode",
+        translation_key="express_mode",
         icon="mdi:snowflake",
         turn_off_fn=lambda x: x.device.set_express_mode(False),
         turn_on_fn=lambda x: x.device.set_express_mode(True),
@@ -84,6 +88,7 @@ REFRIGERATOR_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=RefrigeratorFeatures.ICEPLUS,
         name="Ice plus",
+        translation_key="ice_plus",
         icon="mdi:snowflake",
         turn_off_fn=lambda x: x.device.set_ice_plus(False),
         turn_on_fn=lambda x: x.device.set_ice_plus(True),
@@ -94,6 +99,7 @@ AC_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=AirConditionerFeatures.MODE_AIRCLEAN,
         name="Ionizer",
+        translation_key="ionizer",
         icon="mdi:pine-tree",
         turn_off_fn=lambda x: x.device.set_mode_airclean(False),
         turn_on_fn=lambda x: x.device.set_mode_airclean(True),
@@ -101,6 +107,7 @@ AC_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=AirConditionerFeatures.MODE_JET,
         name="Jet mode",
+        translation_key="jet_mode",
         icon="mdi:turbine",
         turn_off_fn=lambda x: x.device.set_mode_jet(False),
         turn_on_fn=lambda x: x.device.set_mode_jet(True),
@@ -109,6 +116,7 @@ AC_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=AirConditionerFeatures.LIGHTING_DISPLAY,
         name="Display light",
+        translation_key="display_light",
         icon="mdi:wall-sconce-round",
         turn_off_fn=lambda x: x.device.set_lighting_display(False),
         turn_on_fn=lambda x: x.device.set_lighting_display(True),
@@ -116,6 +124,7 @@ AC_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=AirConditionerFeatures.MODE_AWHP_SILENT,
         name="Silent mode",
+        translation_key="silent_mode",
         icon="mdi:ear-hearing-off",
         turn_off_fn=lambda x: x.device.set_mode_awhp_silent(False),
         turn_on_fn=lambda x: x.device.set_mode_awhp_silent(True),
@@ -126,6 +135,7 @@ MICROWAVE_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=MicroWaveFeatures.SOUND,
         name="Sound",
+        translation_key="sound",
         icon="mdi:volume-high",
         entity_category=EntityCategory.CONFIG,
         turn_off_fn=lambda x: x.device.set_sound(False),
@@ -134,6 +144,7 @@ MICROWAVE_SWITCH: tuple[ThinQSwitchEntityDescription, ...] = (
     ThinQSwitchEntityDescription(
         key=MicroWaveFeatures.CLOCK_DISPLAY,
         name="Clock Display",
+        translation_key="clock_display",
         icon="mdi:clock-digital",
         entity_category=EntityCategory.CONFIG,
         turn_off_fn=lambda x: x.device.set_clock_display(False),
@@ -298,7 +309,8 @@ class LGEDuctSwitch(LGEBaseSwitch):
         """Initialize the switch."""
         super().__init__(api)
         self._attr_unique_id = f"{api.unique_id}-duct-zone-switch-{duct_zone}"
-        self._attr_name = f"Zone {duct_zone}"
+        self._attr_translation_key = "duct_zone"
+        self._attr_translation_placeholders = {"zone": duct_zone}
         self._zone = duct_zone
 
     @property

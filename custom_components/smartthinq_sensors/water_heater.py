@@ -215,7 +215,7 @@ class LGEACWaterHeater(LGEWaterHeater):
     """LGE AWHP water heater AC device based."""
 
     _attr_has_entity_name = True
-    _attr_name = "Water Heater"
+    _attr_translation_key = "water_heater"
 
     def __init__(self, api: LGEDevice) -> None:
         """Initialize the device."""

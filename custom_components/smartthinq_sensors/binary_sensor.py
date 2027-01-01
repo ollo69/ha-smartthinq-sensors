@@ -58,22 +58,26 @@ WASH_DEV_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=ATTR_RUN_COMPLETED,
         name="Run completed",
+        translation_key="run_completed",
         value_fn=lambda x: x.run_completed,
     ),
     ThinQBinarySensorEntityDescription(
         key=ATTR_ERROR_STATE,
         name="Error state",
+        translation_key="error_state",
         device_class=BinarySensorDeviceClass.PROBLEM,
         value_fn=lambda x: x.error_state,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.STANDBY,
         name="Standby",
+        translation_key="standby",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.CHILDLOCK,
         name="Child lock",
+        translation_key="child_lock",
         icon="mdi:account-off-outline",
         icon_on="mdi:account-lock",
         entity_registry_enabled_default=False,
@@ -81,6 +85,7 @@ WASH_DEV_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.DOORLOCK,
         name="Door lock",
+        translation_key="door_lock",
         icon="mdi:lock-open-variant-outline",
         icon_on="mdi:lock",
         entity_registry_enabled_default=False,
@@ -88,64 +93,76 @@ WASH_DEV_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.DOOROPEN,
         name="Door open",
+        translation_key="door_open",
         device_class=BinarySensorDeviceClass.OPENING,
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.AUTODOOR,
         name="Auto door",
+        translation_key="auto_door",
         icon="mdi:auto-upload",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.REMOTESTART,
         name="Remote start",
+        translation_key="remote_start",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.DUALZONE,
         name="Dual zone",
+        translation_key="dual_zone",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.RINSEREFILL,
         name="Rinse refill",
+        translation_key="rinse_refill",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.SALTREFILL,
         name="Salt refill",
+        translation_key="salt_refill",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.HIGHTEMP,
         name="High temp",
+        translation_key="high_temp",
         device_class=BinarySensorDeviceClass.HEAT,
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.EXTRADRY,
         name="Extra dry",
+        translation_key="extra_dry",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.NIGHTDRY,
         name="Night dry",
+        translation_key="night_dry",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.PRESTEAM,
         name="Pre steam",
+        translation_key="pre_steam",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.STEAM,
         name="Steam",
+        translation_key="steam",
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.DETERGENT,
         name="Detergent",
+        translation_key="detergent",
         icon="mdi:water-alert",
         icon_on="mdi:water-check",
         entity_registry_enabled_default=False,
@@ -153,12 +170,14 @@ WASH_DEV_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.DETERGENTLOW,
         name="Detergent low",
+        translation_key="detergent_low",
         device_class=BinarySensorDeviceClass.PROBLEM,
         entity_registry_enabled_default=False,
     ),
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.SOFTENER,
         name="Softener",
+        translation_key="softener",
         icon="mdi:water-alert",
         icon_on="mdi:water-check",
         entity_registry_enabled_default=False,
@@ -166,6 +185,7 @@ WASH_DEV_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=WashDeviceFeatures.SOFTENERLOW,
         name="Softener low",
+        translation_key="softener_low",
         device_class=BinarySensorDeviceClass.PROBLEM,
         entity_registry_enabled_default=False,
     ),
@@ -174,6 +194,7 @@ REFRIGERATOR_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=ATTR_DOOR_OPEN,
         name="Door open",
+        translation_key="door_open",
         device_class=BinarySensorDeviceClass.DOOR,
         value_fn=lambda x: x.dooropen_state,
     ),
@@ -182,12 +203,14 @@ RANGE_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=ATTR_COOKTOP_STATE,
         name="Cooktop state",
+        translation_key="cooktop_state",
         device_class=BinarySensorDeviceClass.POWER,
         value_fn=lambda x: x.cooktop_state,
     ),
     ThinQBinarySensorEntityDescription(
         key=ATTR_OVEN_STATE,
         name="Oven state",
+        translation_key="oven_state",
         device_class=BinarySensorDeviceClass.POWER,
         value_fn=lambda x: x.oven_state,
         entity_registry_enabled_default=False,
@@ -197,6 +220,7 @@ DEHUMIDIFIER_BINARY_SENSORS: tuple[ThinQBinarySensorEntityDescription, ...] = (
     ThinQBinarySensorEntityDescription(
         key=DehumidifierFeatures.WATER_TANK_FULL,
         name="Water Tank Full",
+        translation_key="water_tank_full",
     ),
 )
 

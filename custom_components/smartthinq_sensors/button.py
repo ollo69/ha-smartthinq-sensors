@@ -50,6 +50,7 @@ WASH_DEV_BUTTON: tuple[ThinQButtonEntityDescription, ...] = (
     ThinQButtonEntityDescription(
         key=ATTR_REMOTE_START,
         name="Remote Start",
+        translation_key="remote_start",
         icon="mdi:play-circle-outline",
         device_class=ButtonDeviceClass.UPDATE,
         press_action_fn=lambda x: x.device.remote_start(),
@@ -59,6 +60,7 @@ WASH_DEV_BUTTON: tuple[ThinQButtonEntityDescription, ...] = (
     ThinQButtonEntityDescription(
         key=ATTR_PAUSE,
         name="Pause",
+        translation_key="pause",
         icon="mdi:pause-circle-outline",
         device_class=ButtonDeviceClass.UPDATE,
         press_action_fn=lambda x: x.device.pause(),

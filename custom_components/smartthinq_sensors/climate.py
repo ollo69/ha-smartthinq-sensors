@@ -102,6 +102,7 @@ REFRIGERATOR_CLIMATE: tuple[ThinQRefClimateEntityDescription, ...] = (
     ThinQRefClimateEntityDescription(
         key=ATTR_FRIDGE,
         name="Fridge",
+        translation_key="fridge",
         icon="mdi:fridge-top",
         range_temp_fn=lambda x: x.device.fridge_target_temp_range,
         set_temp_fn=lambda x, y: x.device.set_fridge_target_temp(y),
@@ -110,6 +111,7 @@ REFRIGERATOR_CLIMATE: tuple[ThinQRefClimateEntityDescription, ...] = (
     ThinQRefClimateEntityDescription(
         key=ATTR_FREEZER,
         name="Freezer",
+        translation_key="freezer",
         icon="mdi:fridge-bottom",
         range_temp_fn=lambda x: x.device.freezer_target_temp_range,
         set_temp_fn=lambda x, y: x.device.set_freezer_target_temp(y),
